@@ -1,0 +1,67 @@
+# 03 · Style guide
+
+[Screen gallery](mockups/index.html) · [Design tokens](design-tokens.json) · [Working CSS](mockups/styles.css) · [Component behaviour](04-ui-spec.md)
+
+## Direction
+
+Lead with what the student needs to do, then show when and why. The deep indigo panel draws attention to one confirmed action. Keep the rest of the workspace light so dates, evidence and conflicting information are easy to compare. The line icons, folded-paper logo and notebook illustration are local SVG artwork. No remote assets or fonts are required.
+
+**Demo mode · Synthetic emails** stays visible even on a narrow screen. The preview clock is 11 January 2027 at 9 AM IST. A live session uses the connection labels in the [screen map](01-screens.md#shared-surfaces). Use a word and an icon or shape for status. A badge saying “Eligible” always needs an adjacent reason.
+
+## Light palette and contrast
+
+The following ratios use sRGB relative luminance for the exact foreground and background pairs in the tokens. Check [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) against unrounded results. Use at least 4.5∶1 for all product text, including captions and placeholders. [Essential graphics and control outlines](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) need at least 3∶1. The table rounds only for display.
+
+| Use | Foreground | Background | Contrast |
+|---|---|---|---:|
+| Body text on cards | `foreground` #1c2035 | `card` #ffffff | 16.06∶1 |
+| Secondary text on canvas | `muted-foreground` #555e76 | `background` #f6f7fa | 6.03∶1 |
+| Primary action | `primary-foreground` #ffffff | `primary` #5143c6 | 7.08∶1 |
+| Primary hover | `primary-foreground` #ffffff | `primary-hover` #3e32a6 | 9.49∶1 |
+| Selected item | `accent-foreground` #3e32a6 | `accent` #eeecff | 8.17∶1 |
+| Eligible | `success` #11654f | `success-soft` #def6ec | 6.17∶1 |
+| Needs review | `warning` #854200 | `warning-soft` #fff0d5 | 6.73∶1 |
+| Failed or not eligible | `danger` #aa2845 | `danger-soft` #ffe7ee | 5.78∶1 |
+| Information | `info` #1d549a | `info-soft` #e5f0ff | 6.54∶1 |
+| Destructive action | `destructive-foreground` #ffffff | `destructive` #aa2845 | 6.78∶1 |
+| Feature heading | `hero-foreground` #ffffff | `hero` #2b2860 | 13.33∶1 |
+| Feature metadata | `hero-muted` #dfddff | `hero` #2b2860 | 10.11∶1 |
+| Input edge on canvas | `input` #80889c | `background` #f6f7fa | 3.31∶1 |
+| Focus on white | `ring` #5445d3 | `card` #ffffff | 6.63∶1 |
+
+- Use `border` (#dfe3ed) for decorative dividers, `input` for essential field outlines, `muted` (#eff1f6) for quiet surfaces and `card` for content. All field labels use foreground ink.
+- In a light badge, pair the semantic ink with its own soft background. In a filled button, use the corresponding white foreground. Reserve danger for failures and destructive actions. A missing profile fact uses warning.
+- Show focus with a 3 px ring and a 3 px gap. Use white focus on indigo. For date cells, keep the selected border and add a dashed inner outline on focus. Calendar markers distinguish an opportunity, event and deadline with a diamond, circle and square.
+- The preview is light only. Recheck all pairs before introducing a dark theme. Passing colour pairs is one part of accessible interaction.
+
+## Type and language
+
+Use **Segoe UI Variable Text**, then Segoe UI, system UI and sans-serif. Set the root at the browser default of 16 px and use rem for text. Let the browser scale it. Use tabular numerals for dates and comparisons.
+
+| Role | Size at default zoom | Weight and line height |
+|---|---|---|
+| Page heading | 28–34 px, fluid | 700 · 1.22 |
+| Feature or gallery heading | 24–32 px or 30–48 px | 700 · 1.22 |
+| Section and item headings | 19 and 17 px | 700 · 1.22 |
+| Body and editable fields | 15 and 16 px | 400 · 1.5 or 1.4 |
+| Button and form label | 14 px | 600 · 1.35–1.5 |
+| Captions and status | 13 and 12.5 px | 400 and 650 · 1.35–1.5 |
+| Short section labels | 11–11.5 px | 700 · uppercase with 0.105 em tracking |
+
+Use sentence case and verb-led actions. Prefer “Due tomorrow · 12 Jan” over a relative date alone. For date-only notices, write “Time unspecified”. Show the timezone next to exact times. State the missing fact before asking for input. Keep “High confidence” separate from “Eligible”. One describes source evidence and the other describes a rule check.
+
+## Spacing, shape and icons
+
+- Start with a 4 px spacing unit. Use 4–8 px within a label, 12–16 px between related controls, 18–24 px inside cards, and 32 px above desktop content. The page gutter is 16 px on phones. At 900 px show the 224 px sidebar. Below 720 px stack comparison panels.
+- Use 7 px corners for labels, 10 px for controls, 12 px for icon tiles and notices, and 16 px for cards and dialogs. Use a circle for the student avatar and today’s date.
+- Cards get a subtle 0 / 2 / 4 px shadow in 2% ink. Dialogs use 0 / 18 / 54 px at 16% over a dim backdrop. Preserve visible edges without relying on shadows.
+- **ADAP outline** is the inline icon set. Paths use a 24 × 24 view box, a 1.8-unit stroke, rounded ends and current text colour. Use 15–16 px beside metadata, 18–21 px in controls and navigation and 32 px for empty states. Calendar, envelope, signal bars, flag and check circle mean date, source, confidence, priority and a passed rule respectively. Name an icon-only button and hide its decorative SVG from assistive technology.
+
+## Token handoff
+
+The [JSON](design-tokens.json) contains CSS names and string values ready for a light [shadcn/ui theme](https://ui.shadcn.com/docs/theming) and [Tailwind theme variables](https://tailwindcss.com/docs/theme). It is a data file for a future stylesheet. These HTML previews load only `styles.css`.
+
+1. Emit the entries under `shadcn` → `:root` as CSS custom properties. Use complete colour values directly. In particular, `--destructive` and `--danger` have the same ink.
+2. Emit `tailwind` → `@theme inline` as Tailwind v4 theme declarations. The colour aliases point at those root properties. For example, `bg-primary text-primary-foreground` styles a button and `bg-warning-soft text-warning` styles an uncertainty label. `rounded-lg shadow-card` gives the panel treatment.
+3. Use `spacingPx` as a lookup for the spacing scale and `icons` for SVG sizing. The `stack` and `desktop` breakpoint names start at 45 rem and 56.25 rem. Use the narrow layout as the base.
+4. Keep the light values in sync with the standalone preview when revising tokens. Repeat contrast checks for normal, focused, selected, hover and disabled states. See the [keyboard and responsive checks](04-ui-spec.md#accessibility-checks).

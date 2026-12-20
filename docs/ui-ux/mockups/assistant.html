@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Email assistant · ADAP AI demo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="workspace">
+    <a class="skip" href="#main">Skip to content</a>
+    <aside class="side">
+      <a class="brand" href="index.html" aria-label="ADAP AI screen gallery">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#5143c6"/>
+          <path d="M6 27 15 9q3-5 6 0l9 18h-6l-6-13-6 13z" fill="white"/>
+          <path d="m15 27 3-7 3 7z" fill="#90f1d4"/>
+        </svg>
+        ADAP
+        <span>AI</span>
+      </a>
+      <nav aria-label="Main">
+        <p class="overline">Workspace</p>
+        <a href="dashboard.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          Dashboard
+        </a>
+        <a href="tasks.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+          Tasks
+        </a>
+        <a href="review.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16l2 10v4H2v-4zM2 14h6l1 2h6l1-2h6M12 8v2m0 2v.1"/></svg>
+          Review queue
+          <span class="count">2</span>
+          <span class="sr-only"> pending</span>
+        </a>
+        <a href="calendar.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+          Calendar
+        </a>
+        <a href="assistant.html" aria-current="page">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+          Email assistant
+        </a>
+        <p class="overline">Account</p>
+        <a href="accounts.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M2 12c0-3.3 2.7-6 6-6h2m4 0h2a6 6 0 0 1 0 12h-2m-4 0H8a6 6 0 0 1-6-6m5 0h10"/></svg>
+          Connected accounts
+        </a>
+        <a href="notifications.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0"/></svg>
+          Notifications
+        </a>
+        <a href="settings.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m-8 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>
+          Settings
+        </a>
+      </nav>
+      <a href="profile.html" class="student">
+        <span class="avatar">IT</span>
+        <span><b>Demo student</b><small>IT · Year 3</small></span>
+        <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </aside>
+    <header class="top">
+      <div class="demo"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6l-6 10q-.8 2 2 2h12q2.8 0 2-2L14 9V3m-7 11h10"/></svg><strong>Demo mode</strong><span>Synthetic emails</span></div>
+      <div class="tools">
+        <a href="index.html" class="gallery-link" aria-label="All screens">
+          <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          <span>All screens</span>
+        </a>
+        <a class="icon-btn bell" aria-label="Notifications, unread items" href="notifications.html">
+          <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0"/></svg>
+        </a>
+      </div>
+    </header>
+    <nav class="bottom" aria-label="Mobile">
+      <a href="dashboard.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        Home
+      </a>
+      <a href="tasks.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+        Tasks
+      </a>
+      <a href="review.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16l2 10v4H2v-4zM2 14h6l1 2h6l1-2h6M12 8v2m0 2v.1"/></svg>
+        Review
+        <span class="count">2</span>
+        <span class="sr-only"> pending</span>
+      </a>
+      <a href="calendar.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+        Calendar
+      </a>
+      <a href="index.html#screens" aria-current="page">
+        <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h.5m6.5 0h.5m6.5 0h.5"/></svg>
+        More
+      </a>
+    </nav>
+    <main id="main">
+      <div class="heading">
+        <div><h1>Email assistant</h1><p>Read a summary and prepare a reply on this device.</p></div>
+        <div class="actions">
+          <a class="btn secondary" href="task-detail.html">
+            <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h5"/></svg>
+            Related task
+          </a>
+        </div>
+      </div>
+      <div class="layout">
+        <div class="stack">
+          <section class="panel">
+            <div class="section-head"><h2>Summary</h2><span class="badge purple">Demo</span></div>
+            <p id="summary">
+              The placement cell lists IT and CSE students in the 2027 batch with at least 7.5 CGPA. The accepted registration deadline is
+              <span id="accepted">12 January</span>
+              . The test is on 16 January.
+            </p>
+            <div id="proposal" class="spaced">
+              <div class="note warning">
+                <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v6m0 4v.1"/></svg>
+                <div>
+                  <b>Deadline under review</b>
+                  <p>A later email suggests an extension. Ask for confirmation before relying on it.</p>
+                  <a class="link" href="review.html">
+                    Compare emails
+                    <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="section-head"><h2>Reply draft</h2></div>
+            <label for="draft">Edit your message</label>
+            <textarea id="draft" rows="7" aria-describedby="draft-hint">Hello Placement Cell,
+
+Could you please confirm the final registration deadline for Drive D17 and whether the test is still scheduled for 16 January?
+
+Thank you.</textarea>
+            <small id="draft-hint">
+              Temporary draft · Copy the text to your mail app if you want to use it. ADAP cannot send or save a Gmail draft.
+            </small>
+            <div class="actions spaced">
+              <button class="btn primary" id="copy">
+                <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>
+                Copy draft
+              </button>
+              <button class="btn secondary" type="button" onclick="document.getElementById('discard').showModal()">
+                <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg>
+                Discard
+              </button>
+            </div>
+            <p role="status" id="copied" class="notice"></p>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="panel">
+            <div class="section-head"><h2>Source email</h2></div>
+            <div class="source-line">
+              <span class="tile purple">
+                <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              </span>
+              <div><b>Placement cell · D17</b><small>Synthetic email · 9 Jan 2027</small></div>
+            </div>
+            <blockquote>
+              Drive D17 · IT/CSE · 2027 batch · CGPA ≥ 7.5 · register by 12 January 2027 · test on 16 January 2027.
+            </blockquote>
+            <div id="change" hidden>
+              <b>Confirmed follow-up · 11 Jan · Demo</b>
+              <blockquote>Drive D17 registration is extended to 14 January 2027. Test date unchanged.</blockquote>
+            </div>
+            <p class="sub">High confidence · The action and dates are explicit in the original notice.</p>
+          </section>
+          <div class="note info">
+            <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+            <div>
+              <b>Local preview</b>
+              <p>This example uses a synthetic excerpt and a reply template. No model or mailbox is connected.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog id="discard" aria-labelledby="discard-title">
+        <h2 id="discard-title">Discard your edits?</h2>
+        <p>Your temporary reply will be cleared.</p>
+        <form method="dialog" class="actions">
+          <button class="btn secondary" autofocus>Cancel</button>
+          <button class="btn danger" value="clear">Discard draft</button>
+        </form>
+      </dialog>
+    </main>
+    <script>
+      const draft = document.getElementById('draft')
+      const statusText = document.getElementById('copied')
+      const discard = document.getElementById('discard')
+      if (new URLSearchParams(location.search).has('extended')) {
+        document.getElementById('accepted').textContent = '14 January'
+        document.getElementById('proposal').hidden = true
+        document.getElementById('change').hidden = false
+        draft.value = 'Hello Placement Cell,\n\nThank you for confirming the new registration deadline of 14 January. Could you please share the timing of the test on 16 January?\n\nThank you.'
+        document.querySelector('a[href="task-detail.html"]').href = 'task-detail.html?extended=1'
+        document.querySelectorAll('a[href="calendar.html"]').forEach(a => a.href = 'calendar.html?extended=1')
+        document.querySelectorAll('.count').forEach(el => el.textContent = '1')
+      }
+      let dirty = false
+      draft.oninput = () => { dirty = true; statusText.textContent = '' }
+      document.getElementById('copy').onclick = async () => {
+        if (!draft.value.trim()) {statusText.textContent = 'Write a reply first.'; return}
+        try {
+          await navigator.clipboard.writeText(draft.value)
+          dirty = false
+          statusText.textContent = 'Draft copied. Nothing was sent.'
+        } catch {
+          draft.focus()
+          draft.select()
+          statusText.textContent = 'Text selected. Use your device’s Copy command.'
+        }
+      }
+      discard.onclose = () => {
+        if (discard.returnValue === 'clear') {
+          draft.value = ''
+          dirty = false
+          statusText.textContent = 'Draft cleared.'
+          draft.focus()
+        }
+        discard.returnValue = ''
+      }
+      window.addEventListener('beforeunload',event => {
+        if (dirty) { event.preventDefault(); event.returnValue = true }
+      })
+    </script>
+  </body>
+</html>

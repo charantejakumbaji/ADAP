@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tasks · ADAP AI demo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="workspace">
+    <a class="skip" href="#main">Skip to content</a>
+    <aside class="side">
+      <a class="brand" href="index.html" aria-label="ADAP AI screen gallery">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#5143c6"/>
+          <path d="M6 27 15 9q3-5 6 0l9 18h-6l-6-13-6 13z" fill="white"/>
+          <path d="m15 27 3-7 3 7z" fill="#90f1d4"/>
+        </svg>
+        ADAP
+        <span>AI</span>
+      </a>
+      <nav aria-label="Main">
+        <p class="overline">Workspace</p>
+        <a href="dashboard.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          Dashboard
+        </a>
+        <a href="tasks.html" aria-current="page">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+          Tasks
+        </a>
+        <a href="review.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16l2 10v4H2v-4zM2 14h6l1 2h6l1-2h6M12 8v2m0 2v.1"/></svg>
+          Review queue
+          <span class="count">2</span>
+          <span class="sr-only"> pending</span>
+        </a>
+        <a href="calendar.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+          Calendar
+        </a>
+        <a href="assistant.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+          Email assistant
+        </a>
+        <p class="overline">Account</p>
+        <a href="accounts.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M2 12c0-3.3 2.7-6 6-6h2m4 0h2a6 6 0 0 1 0 12h-2m-4 0H8a6 6 0 0 1-6-6m5 0h10"/></svg>
+          Connected accounts
+        </a>
+        <a href="notifications.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0"/></svg>
+          Notifications
+        </a>
+        <a href="settings.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m-8 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>
+          Settings
+        </a>
+      </nav>
+      <a href="profile.html" class="student">
+        <span class="avatar">IT</span>
+        <span><b>Demo student</b><small>IT · Year 3</small></span>
+        <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </aside>
+    <header class="top">
+      <div class="demo"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6l-6 10q-.8 2 2 2h12q2.8 0 2-2L14 9V3m-7 11h10"/></svg><strong>Demo mode</strong><span>Synthetic emails</span></div>
+      <div class="tools">
+        <a href="index.html" class="gallery-link" aria-label="All screens">
+          <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          <span>All screens</span>
+        </a>
+        <a class="icon-btn bell" aria-label="Notifications, unread items" href="notifications.html">
+          <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0"/></svg>
+        </a>
+      </div>
+    </header>
+    <nav class="bottom" aria-label="Mobile">
+      <a href="dashboard.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        Home
+      </a>
+      <a href="tasks.html" aria-current="page">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+        Tasks
+      </a>
+      <a href="review.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16l2 10v4H2v-4zM2 14h6l1 2h6l1-2h6M12 8v2m0 2v.1"/></svg>
+        Review
+        <span class="count">2</span>
+        <span class="sr-only"> pending</span>
+      </a>
+      <a href="calendar.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+        Calendar
+      </a>
+      <a href="index.html#screens">
+        <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h.5m6.5 0h.5m6.5 0h.5"/></svg>
+        More
+      </a>
+    </nav>
+    <main id="main">
+      <div class="heading">
+        <div><h1>Tasks</h1><p>Search the six tasks loaded from your synthetic inbox.</p></div>
+        <div class="actions">
+          <a class="btn secondary" href="calendar.html">
+            <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+            Calendar
+          </a>
+        </div>
+      </div>
+      <section class="panel filters" aria-label="Search and filter">
+        <label>Search loaded tasks<input type="search" id="search" placeholder="Try “Drive” or “lab”"></label>
+        <label>
+          Type
+          <select id="kind">
+            <option value="">All types</option>
+            <option>Opportunity</option>
+            <option>Task</option>
+            <option>Deadline</option>
+            <option>Event</option>
+          </select>
+        </label>
+        <label>
+          Eligibility
+          <select id="eligibility">
+            <option value="">All results</option>
+            <option>Eligible</option>
+            <option>Not eligible</option>
+            <option>Insufficient information</option>
+            <option>Not applicable</option>
+          </select>
+        </label>
+        <button class="btn tinted" id="clear">Clear filters</button>
+      </section>
+      <div class="section-head spaced">
+        <h2 id="total" aria-live="polite">6 tasks</h2>
+        <label class="check"><input id="pending" type="checkbox">Needs review only</label>
+      </div>
+      <div class="pair task-grid">
+        <article class="task-row" id="d17" data-type="Opportunity" data-result="Eligible">
+          <div class="task-top">
+            <span class="tile purple">
+              <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V4h8v3M3 11q9 5 18 0M12 12v3"/></svg>
+            </span>
+            <div><p class="tiny">Opportunity · Demo</p><h3><a href="task-detail.html">Register for Drive D17</a></h3></div>
+            <strong class="when">
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+              12 Jan
+            </strong>
+          </div>
+          <div class="facts">
+            <div><span class="badge success">Eligible</span><span>IT · 2027 · CGPA 8.1 ≥ 7.5</span></div>
+            <div><span class="badge warning">Soon</span>Due tomorrow</div>
+          </div>
+          <div class="meta">
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              Placement cell · D17 · 9 Jan
+            </span>
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
+              High confidence
+            </span>
+          </div>
+          <a class="link" href="review.html">Needs review · Possible extension</a>
+          <details>
+            <summary>Source email &amp; reasons</summary>
+            <blockquote>
+              Drive D17 · IT/CSE · 2027 batch · CGPA ≥ 7.5 · register by 12 January 2027 · test on 16 January 2027.
+            </blockquote>
+            <p>High confidence · Explicit timing and action in the synthetic notice.</p>
+            <a class="link" href="task-detail.html">
+              Open full detail
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+            </a>
+          </details>
+        </article>
+        <article class="task-row" id="lab" data-type="Deadline" data-result="Not applicable">
+          <div class="task-top">
+            <span class="tile green">
+              <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="M12 6q-5-4-10-2v14q5-2 10 2 5-4 10-2V4q-5-2-10 2v14"/></svg>
+            </span>
+            <div><p class="tiny">Deadline · Demo</p><h3>Submit DBMS lab record</h3></div>
+            <strong class="when">
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+              13 Jan · 2 PM
+            </strong>
+          </div>
+          <div class="facts">
+            <div><span class="badge neutral">Not applicable</span><span>Personal coursework</span></div>
+            <div><span class="badge warning">Soon</span>Due in 53 hours</div>
+          </div>
+          <div class="meta">
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              DBMS lab · Record 4 · 9 Jan
+            </span>
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
+              High confidence
+            </span>
+          </div>
+          <details>
+            <summary>Source email &amp; reasons</summary>
+            <blockquote>Submit your completed DBMS record 4 by 2 PM IST on 13 January 2027.</blockquote>
+            <p>High confidence · Explicit timing and action in the synthetic notice.</p>
+          </details>
+        </article>
+        <article class="task-row" id="test" data-type="Event" data-result="Eligible">
+          <div class="task-top">
+            <span class="tile blue">
+              <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/></svg>
+            </span>
+            <div><p class="tiny">Event · Demo</p><h3>Attend the D17 aptitude test</h3></div>
+            <strong class="when">
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+              16 Jan
+            </strong>
+          </div>
+          <div class="facts">
+            <div><span class="badge success">Eligible</span><span>IT · 2027 · CGPA 8.1 ≥ 7.5</span></div>
+            <div><span class="badge info">Upcoming</span>In 5 days</div>
+          </div>
+          <div class="meta">
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              Placement cell · D17 · 9 Jan
+            </span>
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
+              High confidence
+            </span>
+          </div>
+          <details>
+            <summary>Source email &amp; reasons</summary>
+            <blockquote>Drive D17 · IT/CSE · 2027 batch · CGPA ≥ 7.5 · test on 16 January 2027.</blockquote>
+            <p>High confidence · Explicit timing and action in the synthetic notice.</p>
+          </details>
+        </article>
+        <article class="task-row" id="abstract" data-type="Task" data-result="Not applicable">
+          <div class="task-top">
+            <span class="tile green">
+              <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h5"/></svg>
+            </span>
+            <div><p class="tiny">Task · Demo</p><h3>Upload your project abstract</h3></div>
+            <strong class="when">
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+              25 Jan
+            </strong>
+          </div>
+          <div class="facts">
+            <div><span class="badge neutral">Not applicable</span><span>Personal coursework</span></div>
+            <div><span class="badge info">Upcoming</span>Due in 14 days</div>
+          </div>
+          <div class="meta">
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              Project studio · P02 · 9 Jan
+            </span>
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
+              High confidence
+            </span>
+          </div>
+          <details>
+            <summary>Source email &amp; reasons</summary>
+            <blockquote>Upload your project abstract by 25 January 2027 for the first internal review.</blockquote>
+            <p>High confidence · Explicit timing and action in the synthetic notice.</p>
+          </details>
+        </article>
+        <article class="task-row" id="research" data-type="Opportunity" data-result="Insufficient information">
+          <div class="task-top">
+            <span class="tile amber">
+              <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V4h8v3M3 11q9 5 18 0M12 12v3"/></svg>
+            </span>
+            <div><p class="tiny">Opportunity · Demo</p><h3><a href="review.html#research">Apply for a research internship</a></h3></div>
+            <strong class="when">
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+              18 Jan
+            </strong>
+          </div>
+          <div class="facts">
+            <div><span class="badge warning">Insufficient information</span><span>Backlog count missing</span></div>
+            <div><span class="badge info">Unranked</span>Eligibility pending</div>
+          </div>
+          <div class="meta">
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              Research office · R08 · 11 Jan
+            </span>
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
+              High confidence
+            </span>
+          </div>
+          <a class="link" href="review.html#research">Needs review · Check backlogs</a>
+          <details>
+            <summary>Source email &amp; reasons</summary>
+            <blockquote>R08 applications close on 18 January 2027. All branches welcome. No active backlogs.</blockquote>
+            <p>High confidence · Explicit timing and action in the synthetic notice.</p>
+            <a class="link" href="review.html#research">
+              Check eligibility
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+            </a>
+          </details>
+        </article>
+        <article class="task-row" id="sprint" data-type="Event" data-result="Not eligible">
+          <div class="task-top">
+            <span class="tile rose">
+              <svg aria-hidden="true" class="icon" width="21" height="21" viewBox="0 0 24 24"><path d="M5 21V4c6-4 8 4 15 0v10c-7 4-9-4-15 0"/></svg>
+            </span>
+            <div><p class="tiny">Event · Demo</p><h3>Join the circuit design sprint</h3></div>
+            <strong class="when">
+              <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+              21 Jan
+            </strong>
+          </div>
+          <div class="facts">
+            <div><span class="badge danger">Not eligible</span><span>ECE only · Profile is IT</span></div>
+            <div><span class="badge info">Upcoming</span>In 10 days</div>
+          </div>
+          <div class="meta">
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+              Circuits club · C02 · 9 Jan
+            </span>
+            <span class="inline">
+              <svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
+              High confidence
+            </span>
+          </div>
+          <details>
+            <summary>Source email &amp; reasons</summary>
+            <blockquote>The circuit design sprint on 21 January 2027 is open only to ECE students.</blockquote>
+            <p>High confidence · Explicit timing and action in the synthetic notice.</p>
+          </details>
+        </article>
+      </div>
+      <div class="panel empty" id="empty" hidden>
+        <svg aria-hidden="true" class="icon" width="32" height="32" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6"/></svg>
+        <h2>No matching tasks</h2>
+        <p>Clear filters to see all six loaded items.</p>
+      </div>
+    </main>
+    <script>
+      const field = id => document.getElementById(id)
+      function filter() {
+        const query = field('search').value.trim().toLowerCase()
+        let count = 0
+        document.querySelectorAll('.task-row').forEach(row => {
+          const matches = row.querySelector('h3').textContent.toLowerCase().includes(query)
+          const kind = field('kind').value
+          const eligibility = field('eligibility').value
+          const pending = ['d17','research'].includes(row.id)
+          row.hidden = !matches || (kind && kind !== row.dataset.type) ||
+            (eligibility && eligibility !== row.dataset.result) || (field('pending').checked && !pending)
+          if (!row.hidden) count++
+        })
+        field('total').textContent = count + (count === 1 ? ' task' : ' tasks')
+        field('empty').hidden = count > 0
+      }
+      document.querySelectorAll('input,select').forEach(el => el.addEventListener('input',filter))
+      field('clear').onclick = () => {
+        for (const id of ['search','kind','eligibility']) field(id).value = ''
+        field('pending').checked = false
+        filter()
+        field('search').focus()
+      }
+      function showLinkedItem() {
+        const row = field(location.hash.slice(1))
+        if (row?.matches('.task-row')) row.querySelector('details').open = true
+      }
+      window.addEventListener('hashchange',showLinkedItem)
+      showLinkedItem()
+    </script>
+  </body>
+</html>

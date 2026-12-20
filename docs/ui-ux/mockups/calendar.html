@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calendar · ADAP AI demo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="workspace">
+    <a class="skip" href="#main">Skip to content</a>
+    <aside class="side">
+      <a class="brand" href="index.html" aria-label="ADAP AI screen gallery">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#5143c6"/>
+          <path d="M6 27 15 9q3-5 6 0l9 18h-6l-6-13-6 13z" fill="white"/>
+          <path d="m15 27 3-7 3 7z" fill="#90f1d4"/>
+        </svg>
+        ADAP
+        <span>AI</span>
+      </a>
+      <nav aria-label="Main">
+        <p class="overline">Workspace</p>
+        <a href="dashboard.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          Dashboard
+        </a>
+        <a href="tasks.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+          Tasks
+        </a>
+        <a href="review.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16l2 10v4H2v-4zM2 14h6l1 2h6l1-2h6M12 8v2m0 2v.1"/></svg>
+          Review queue
+          <span class="count">2</span>
+          <span class="sr-only"> pending</span>
+        </a>
+        <a href="calendar.html" aria-current="page">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+          Calendar
+        </a>
+        <a href="assistant.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M3 7l9 6 9-6"/></svg>
+          Email assistant
+        </a>
+        <p class="overline">Account</p>
+        <a href="accounts.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M2 12c0-3.3 2.7-6 6-6h2m4 0h2a6 6 0 0 1 0 12h-2m-4 0H8a6 6 0 0 1-6-6m5 0h10"/></svg>
+          Connected accounts
+        </a>
+        <a href="notifications.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0"/></svg>
+          Notifications
+        </a>
+        <a href="settings.html">
+          <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m-8 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>
+          Settings
+        </a>
+      </nav>
+      <a href="profile.html" class="student">
+        <span class="avatar">IT</span>
+        <span><b>Demo student</b><small>IT · Year 3</small></span>
+        <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+    </aside>
+    <header class="top">
+      <div class="demo"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6l-6 10q-.8 2 2 2h12q2.8 0 2-2L14 9V3m-7 11h10"/></svg><strong>Demo mode</strong><span>Synthetic emails</span></div>
+      <div class="tools">
+        <a href="index.html" class="gallery-link" aria-label="All screens">
+          <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          <span>All screens</span>
+        </a>
+        <a class="icon-btn bell" aria-label="Notifications, unread items" href="notifications.html">
+          <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7m5 10q2 3 4 0"/></svg>
+        </a>
+      </div>
+    </header>
+    <nav class="bottom" aria-label="Mobile">
+      <a href="dashboard.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        Home
+      </a>
+      <a href="tasks.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+        Tasks
+      </a>
+      <a href="review.html">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M4 5h16l2 10v4H2v-4zM2 14h6l1 2h6l1-2h6M12 8v2m0 2v.1"/></svg>
+        Review
+        <span class="count">2</span>
+        <span class="sr-only"> pending</span>
+      </a>
+      <a href="calendar.html" aria-current="page">
+        <svg aria-hidden="true" class="icon" width="19" height="19" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>
+        Calendar
+      </a>
+      <a href="index.html#screens">
+        <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h.5m6.5 0h.5m6.5 0h.5"/></svg>
+        More
+      </a>
+    </nav>
+    <main id="main">
+      <div class="heading">
+        <div><h1>Calendar</h1><p>Your deadlines and events · Asia/Kolkata (IST)</p></div>
+        <div class="actions">
+          <a class="btn secondary" href="tasks.html">
+            <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 11l4 4L21 4"/></svg>
+            View tasks
+          </a>
+        </div>
+      </div>
+      <div class="layout calendar-layout">
+        <section class="panel month">
+          <div class="section-head">
+            <h2 id="month" aria-live="polite">January 2027</h2>
+            <div class="actions">
+              <button class="btn secondary" id="today">Today</button>
+              <button class="icon-btn" id="prev" aria-label="Previous month">
+                <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
+              <button class="icon-btn" id="next" aria-label="Next month">
+                <svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="days" aria-hidden="true">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+            <span>Sun</span>
+          </div>
+          <div id="dates" role="group" aria-labelledby="month"></div>
+          <div class="legend">
+            <span class="marker due">Deadline</span>
+            <span class="marker event">Event</span>
+            <span class="marker opportunity">Opportunity</span>
+          </div>
+          <small>Demo today · 11 Jan 2027. Dates without a stated time stay date-only.</small>
+        </section>
+        <div class="stack">
+          <section class="panel" id="agenda" aria-live="polite">
+            <p class="overline">Selected day</p>
+            <h2 id="selected">Tuesday, 12 Jan</h2>
+            <div class="day-item" id="item-0" hidden>
+              <p><span class="badge purple">Opportunity</span><span class="badge neutral">Demo</span></p>
+              <h3>Register for Drive D17</h3>
+              <p class="inline">
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+                Time unspecified
+              </p>
+              <div class="line"></div>
+              <p><b>Eligible</b> · IT · 2027 · CGPA 8.1 ≥ 7.5</p>
+              <p><b>Soon</b> · <span id="why-0">Due tomorrow</span></p>
+              <small>Placement cell · D17 email · High confidence</small>
+              <a class="btn primary wide" href="task-detail.html">
+                View task
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="day-item" id="item-1" hidden>
+              <p><span class="badge success">Deadline</span><span class="badge neutral">Demo</span></p>
+              <h3>Submit DBMS lab record</h3>
+              <p class="inline">
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+                2:00 PM IST
+              </p>
+              <div class="line"></div>
+              <p><b>Not applicable</b> · Personal coursework</p>
+              <p><b>Soon</b> · <span id="why-1">Due in 53 hours</span></p>
+              <small>DBMS lab · Record 4 email · High confidence</small>
+              <a class="btn primary wide" href="tasks.html#lab">
+                View task
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="day-item" id="item-2" hidden>
+              <p><span class="badge info">Event</span><span class="badge neutral">Demo</span></p>
+              <h3>Attend the D17 aptitude test</h3>
+              <p class="inline">
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+                Time unspecified
+              </p>
+              <div class="line"></div>
+              <p><b>Eligible</b> · IT · 2027 · CGPA 8.1 ≥ 7.5</p>
+              <p><b>Upcoming</b> · <span id="why-2">In 5 days</span></p>
+              <small>Placement cell · D17 email · High confidence</small>
+              <a class="btn primary wide" href="tasks.html#test">
+                View task
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="day-item" id="item-3" hidden>
+              <p><span class="badge purple">Opportunity</span><span class="badge neutral">Demo</span></p>
+              <h3>Apply for a research internship</h3>
+              <p class="inline">
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+                Time unspecified
+              </p>
+              <div class="line"></div>
+              <p><b>Insufficient information</b> · Backlog count missing</p>
+              <p><b>Unranked</b> · <span id="why-3">Eligibility pending</span></p>
+              <small>Research office · R08 email · High confidence</small>
+              <a class="btn primary wide" href="review.html#research">
+                View task
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="day-item" id="item-4" hidden>
+              <p><span class="badge info">Event</span><span class="badge neutral">Demo</span></p>
+              <h3>Join the circuit design sprint</h3>
+              <p class="inline">
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+                Time unspecified
+              </p>
+              <div class="line"></div>
+              <p><b>Not eligible</b> · ECE only · Profile is IT</p>
+              <p><b>Upcoming</b> · <span id="why-4">In 10 days</span></p>
+              <small>Circuits club · C02 email · High confidence</small>
+              <a class="btn primary wide" href="tasks.html#sprint">
+                View task
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="day-item" id="item-5" hidden>
+              <p><span class="badge success">Task</span><span class="badge neutral">Demo</span></p>
+              <h3>Upload your project abstract</h3>
+              <p class="inline">
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+                Time unspecified
+              </p>
+              <div class="line"></div>
+              <p><b>Not applicable</b> · Personal coursework</p>
+              <p><b>Upcoming</b> · <span id="why-5">Due in 14 days</span></p>
+              <small>Project studio · P02 email · High confidence</small>
+              <a class="btn primary wide" href="tasks.html#abstract">
+                View task
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div id="free" hidden>
+              <p>No items on this day.</p>
+              <a class="link" href="tasks.html">
+                Browse all tasks
+                <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+              </a>
+            </div>
+          </section>
+          <div id="pending">
+            <div class="note warning">
+              <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v6m0 4v.1"/></svg>
+              <div>
+                <b>14 Jan is still a proposal</b>
+                <p>Only the confirmed D17 deadline appears here.</p>
+                <a class="link" href="review.html">
+                  Check extension
+                  <svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div id="moved" hidden>
+            <div class="note success">
+              <svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7.5 12l3 3 6-6"/></svg>
+              <div><b>Extension preview</b><p>D17 registration moved to 14 Jan. The test stays on 16 Jan.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      // All dates are synthetic calendar days. No Gmail or calendar service is used.
+      const find = id => document.getElementById(id)
+      const extended = new URLSearchParams(location.search).has('extended')
+      const entries = new Map([
+        [extended ? 14 : 12, [0, 'D17', 'opportunity']],
+        [13, [1, 'DBMS', 'due']], [16, [2, 'Test', 'event']],
+        [18, [3, 'R08', 'opportunity']], [21, [4, 'Sprint', 'event']], [25, [5, 'P02', 'due']]
+      ])
+      if (extended) {
+        document.querySelectorAll('a[href="assistant.html"]').forEach(a => a.href = 'assistant.html?extended=1')
+        find('why-0').textContent = 'In 3 days'
+        find('item-0').querySelector('a').href = 'task-detail.html?extended=1'
+        find('pending').hidden = true
+        find('moved').hidden = false
+        document.querySelectorAll('.count').forEach(el => el.textContent = '1')
+      }
+      let chosen = new Date(2027, 0, extended ? 14 : 12)
+      const dates = find('dates')
+      function showMonth(focus = false) {
+        const y = chosen.getFullYear(), m = chosen.getMonth()
+        const january = y === 2027 && m === 0
+        const count = new Date(y, m+1, 0).getDate()
+        const offset = (new Date(y,m,1).getDay()+6)%7
+        const label = {weekday:'long',day:'numeric',month:'long',year:'numeric'}
+        find('month').textContent = chosen.toLocaleDateString('en-IN',{month:'long',year:'numeric'})
+        find('selected').textContent = chosen.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})
+        dates.replaceChildren()
+        for(let i=0; i<Math.ceil((offset+count)/7)*7; i++) {
+          const d = i-offset+1
+          if (d<1 || d>count) {
+            dates.append(document.createElement('span'))
+            continue
+          }
+          const date = new Date(y,m,d)
+          const entry = january && entries.get(d)
+          const selected = d === chosen.getDate()
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.tabIndex = selected ? 0 : -1
+          button.setAttribute('aria-pressed',String(selected))
+          button.setAttribute('aria-label', date.toLocaleDateString('en-IN',label) +
+            (entry ? ', 1 item, ' + entry[1] : ', no items'))
+          if (january && d===11) button.setAttribute('aria-current','date')
+          const num = document.createElement('b')
+          num.textContent = d
+          button.append(num)
+          if (entry) {
+            const event = document.createElement('span')
+            event.className = 'marker ' + entry[2]
+            event.textContent = entry[1]
+            button.append(event)
+          }
+          button.onclick = () => {chosen=date; showMonth(true)}
+          dates.append(button)
+        }
+        const item = january && entries.get(chosen.getDate())
+        document.querySelectorAll('.day-item').forEach((el,i) => el.hidden = !item || item[0]!==i)
+        find('free').hidden = Boolean(item)
+        if(focus) dates.querySelector('[aria-pressed="true"]').focus({preventScroll:true})
+      }
+      dates.onkeydown = e => {
+        const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]
+        if(step) {
+          e.preventDefault()
+          chosen.setDate(chosen.getDate()+step)
+          showMonth(true)
+        }
+      }
+      function moveMonth(step) {
+        chosen = new Date(chosen.getFullYear(),chosen.getMonth()+step,1)
+        showMonth()
+      }
+      find('prev').onclick = () => moveMonth(-1)
+      find('next').onclick = () => moveMonth(1)
+      find('today').onclick = () => {chosen=new Date(2027,0,11); showMonth()}
+      showMonth()
+    </script>
+  </body>
+</html>
