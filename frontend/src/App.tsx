@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { AppShell } from "@/components/AppShell"
+import { AccountsPage } from "@/features/accounts/AccountsPage"
 import { Dashboard } from "@/features/dashboard/Dashboard"
 import { ProfilePage } from "@/features/profile/ProfilePage"
 import { AuthPage } from "@/features/session/AuthPage"
@@ -35,6 +36,7 @@ function AppRoutes() {
         {session.profile_complete ? (
           <>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/accounts" element={<AccountsPage />} />
             <Route path="/profile" element={<Navigate to="/profile/edit" replace />} />
             <Route path="/profile/edit" element={<ProfilePage />} />
           </>

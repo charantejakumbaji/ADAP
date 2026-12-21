@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronRight, LayoutDashboard, LogOut, UserRound } from "lucide-react"
+import { ChevronRight, LayoutDashboard, Link2, LogOut, UserRound } from "lucide-react"
 import { Link, NavLink, Outlet } from "react-router-dom"
 import { errorMessage } from "@/api/client"
 import { Brand, DemoBanner } from "@/components/Brand"
@@ -33,9 +33,15 @@ export function AppShell() {
         <nav aria-label="Workspace" className="mt-7 space-y-1">
           <p className="mx-3 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Workspace</p>
           {session.profile_complete && (
-            <NavLink className="side-link" to="/dashboard">
-              <LayoutDashboard aria-hidden size={19} />Dashboard
-            </NavLink>
+            <>
+              <NavLink className="side-link" to="/dashboard">
+                <LayoutDashboard aria-hidden size={19} />Dashboard
+              </NavLink>
+              <p className="mx-3 mt-5 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Account</p>
+              <NavLink className="side-link" to="/accounts">
+                <Link2 aria-hidden size={19} />Connected accounts
+              </NavLink>
+            </>
           )}
           <NavLink className="side-link" to={profilePath}>
             <UserRound aria-hidden size={19} />Student profile
@@ -74,7 +80,10 @@ export function AppShell() {
 
       <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card pb-[env(safe-area-inset-bottom)] desktop:hidden">
         {session.profile_complete && (
-          <NavLink className="bottom-link" to="/dashboard"><LayoutDashboard aria-hidden size={19} />Home</NavLink>
+          <>
+            <NavLink className="bottom-link" to="/dashboard"><LayoutDashboard aria-hidden size={19} />Home</NavLink>
+            <NavLink className="bottom-link" to="/accounts"><Link2 aria-hidden size={19} />Accounts</NavLink>
+          </>
         )}
         <NavLink className="bottom-link" to={profilePath}><UserRound aria-hidden size={19} />Profile</NavLink>
       </nav>

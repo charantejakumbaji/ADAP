@@ -21,8 +21,12 @@ def test_migration_round_trip_and_metadata_agreement():
         command.upgrade(config, "head")
         assert set(inspect(connection).get_table_names()) == {
             "users", "auth_identities", "student_profiles", "user_preferences", "alembic_version",
+            "connected_accounts", "communications", "sync_runs",
         }
         command.check(config)
+        command.downgrade(config, "0001_identity_profiles")
+        assert "users" in inspect(connection).get_table_names()
+        assert "connected_accounts" not in inspect(connection).get_table_names()
         command.downgrade(config, "base")
         assert inspect(connection).get_table_names() == ["alembic_version"]
     engine.dispose()

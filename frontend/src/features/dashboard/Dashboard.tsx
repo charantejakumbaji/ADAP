@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import notebooks from "@/assets/notebooks.svg"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { MailboxSummary } from "@/features/accounts/MailboxSummary"
 import { useAuth } from "@/features/session/AuthProvider"
 
 export function Dashboard() {
@@ -26,24 +27,27 @@ export function Dashboard() {
             </p>
             <h2 className="my-3 text-2xl leading-heading stack:text-3xl">No tasks yet</h2>
             <p className="text-control text-hero-muted stack:text-body">
-              {demo ? "This demo includes a synthetic student profile. No emails have been imported."
+              {demo ? "Try importing student notices with a synthetic inbox."
                 : "Your profile is ready. Tasks, deadlines and opportunities will appear here."}
             </p>
           </div>
           <img src={notebooks} alt="" className="absolute right-[2%] w-[37%] max-w-64" />
         </section>
-        <Card>
-          <h2>Student profile</h2>
-          <p className="mt-4 flex items-center gap-2 text-control font-semibold text-success">
-            <CheckCircle2 size={18} aria-hidden />Required details complete
-          </p>
-          <p className="mt-2 text-muted-foreground">Keep your academic details and interests up to date.</p>
-          <div className="mt-5 border-t pt-3">
-            <Button asChild variant="link">
-              <Link to="/profile/edit">Edit profile <ChevronRight size={16} aria-hidden /></Link>
-            </Button>
-          </div>
-        </Card>
+        <div className="grid min-w-0 gap-4">
+          <MailboxSummary />
+          <Card>
+            <h2>Student profile</h2>
+            <p className="mt-4 flex items-center gap-2 text-control font-semibold text-success">
+              <CheckCircle2 size={18} aria-hidden />Required details complete
+            </p>
+            <p className="mt-2 text-muted-foreground">Keep your academic details and interests up to date.</p>
+            <div className="mt-5 border-t pt-3">
+              <Button asChild variant="link">
+                <Link to="/profile/edit">Edit profile <ChevronRight size={16} aria-hidden /></Link>
+              </Button>
+            </div>
+          </Card>
+        </div>
       </div>
     </>
   )

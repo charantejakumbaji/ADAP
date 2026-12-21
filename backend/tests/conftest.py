@@ -31,6 +31,10 @@ def client_factory(monkeypatch):
                     "login_attempts": 10,
                     "google_client_id": "",
                     "google_client_secret": "",
+                    "gmail_client_id": "",
+                    "gmail_client_secret": "",
+                    "gmail_redirect_uri": "",
+                    "sync_worker_enabled": False,
                     **overrides,
                 }
                 settings = Settings(
