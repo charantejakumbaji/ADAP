@@ -23,6 +23,55 @@ export type Credentials = { email: string; password: string }
 export type AuthConfig = { google_enabled: boolean; demo_enabled: boolean }
 export type FieldErrors = Record<string, string>
 
+export type AccountStatus = "active" | "syncing" | "needs_reconnect" | "error" | "disconnected"
+export type SyncStatus = "queued" | "running" | "succeeded" | "partial" | "failed" | "canceled"
+
+export type SyncRun = {
+  id: string
+  account_id: string
+  is_demo: boolean
+  status: SyncStatus
+  mode: "initial" | "incremental" | "resync" | null
+  created_at: string
+  started_at: string | null
+  finished_at: string | null
+  available_at: string
+  retry_attempt: number
+  seen_count: number
+  imported_count: number
+  duplicate_count: number
+  failed_count: number
+  truncated: boolean
+  error_code: string | null
+}
+
+export type ConnectedAccount = {
+  id: string
+  email: string
+  provider: "gmail"
+  status: AccountStatus
+  is_demo: boolean
+  last_synced_at: string | null
+  coverage_start: string | null
+  coverage_end: string | null
+  history: SyncRun[]
+  message_count: number
+}
+
+export type AccountList = { gmail_enabled: boolean; accounts: ConnectedAccount[] }
+
+export type ImportedEmail = {
+  id: string
+  sender: string
+  subject: string
+  received_at: string
+  snippet: string
+  is_demo: boolean
+}
+
+type Authorization = { authorization_url: string | null }
+type DisconnectResult = { revocation: "revoked" | "failed" | "not_required" }
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -36,8 +85,8 @@ export class ApiError extends Error {
 const base = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/$/, "")
 
 type RequestOptions = {
-  method?: "GET" | "POST" | "PATCH"
-  body?: Credentials | ProfileFields
+  method?: "GET" | "POST" | "PATCH" | "DELETE"
+  body?: Credentials | ProfileFields | { account_id?: string }
   csrf?: string
 }
 
@@ -81,6 +130,19 @@ export const api = {
   profile: (csrf: string) => request<Profile>("/me/profile", { csrf }),
   saveProfile: (body: ProfileFields, csrf: string, exists: boolean) =>
     request<Profile>("/me/profile", { method: exists ? "PATCH" : "POST", body, csrf }),
+  accounts: (csrf: string) => request<AccountList>("/accounts", { csrf }),
+  authorizeGmail: (csrf: string, accountId?: string) =>
+    request<Authorization>("/accounts/gmail/authorize", {
+      method: "POST", body: accountId ? { account_id: accountId } : {}, csrf,
+    }),
+  syncAccount: (accountId: string, csrf: string) =>
+    request<SyncRun>(`/accounts/${encodeURIComponent(accountId)}/sync`, { method: "POST", csrf }),
+  disconnectAccount: (accountId: string, csrf: string) =>
+    request<DisconnectResult>(`/accounts/${encodeURIComponent(accountId)}/disconnect`, { method: "POST", csrf }),
+  deleteAccount: (accountId: string, csrf: string) =>
+    request<DisconnectResult>(`/accounts/${encodeURIComponent(accountId)}`, { method: "DELETE", csrf }),
+  importedEmails: (accountId: string, csrf: string) =>
+    request<{ items: ImportedEmail[] }>(`/accounts/${encodeURIComponent(accountId)}/communications?limit=25&offset=0`, { csrf }),
 }
 
 export function errorMessage(error: unknown) {

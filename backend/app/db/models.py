@@ -1,11 +1,11 @@
-"""Milestone 1 tables. UTC timestamps, UUID keys and no raw session tokens."""
+"""UTC timestamps, UUID keys and no raw credentials."""
 from datetime import datetime, time
 from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
-    JSON, CheckConstraint, DateTime, ForeignKey, Index, Numeric,
-    String, UniqueConstraint, func,
+    JSON, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index,
+    LargeBinary, Numeric, String, Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -115,3 +115,108 @@ class UserPreference(Timestamps, Base):
     date_reminder_time: Mapped[time | None]
     external_consent_for: Mapped[str | None] = mapped_column(String(255))
     consented_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ConnectedAccount(Timestamps, Base):
+    __tablename__ = "connected_accounts"
+    __table_args__ = (
+        UniqueConstraint("user_id", "id", "is_demo", name="uq_account_owner_mode"),
+        UniqueConstraint("user_id", "mailbox_fingerprint", name="uq_user_mailbox"),
+        CheckConstraint(
+            "status IN ('active','syncing','needs_reconnect','error','disconnected')",
+            name="account_status",
+        ),
+        CheckConstraint(
+            "(is_demo AND identity_ciphertext IS NULL AND refresh_ciphertext IS NULL) OR "
+            "(NOT is_demo AND identity_ciphertext IS NOT NULL AND "
+            "((status IN ('needs_reconnect','disconnected') AND refresh_ciphertext IS NULL) OR "
+            "(status IN ('active','syncing','error') AND refresh_ciphertext IS NOT NULL)))",
+            name="account_credentials",
+        ),
+        Index("ix_account_schedule", "next_sync_at", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    provider: Mapped[str] = mapped_column(String(32))
+    is_demo: Mapped[bool]
+    display_email: Mapped[str] = mapped_column(String(320))
+    mailbox_fingerprint: Mapped[str] = mapped_column(String(64))
+    identity_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    refresh_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    status: Mapped[str] = mapped_column(String(20))
+    history_id: Mapped[str | None] = mapped_column(Text)
+    generation: Mapped[int] = mapped_column(default=1)
+    revocation_pending_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SyncRun(Timestamps, Base):
+    __tablename__ = "sync_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id", "account_id", "is_demo"],
+            ["connected_accounts.user_id", "connected_accounts.id", "connected_accounts.is_demo"],
+            ondelete="CASCADE", name="fk_run_account_owner_mode",
+        ),
+        CheckConstraint(
+            "status IN ('queued','running','succeeded','partial','failed','canceled')",
+            name="sync_run_status",
+        ),
+        CheckConstraint(
+            "mode IN ('initial','incremental','resync')",
+            name="sync_run_mode",
+        ),
+        Index(
+            "uq_account_pending_sync", "account_id", unique=True,
+            postgresql_where=text("status IN ('queued','running')"),
+            sqlite_where=text("status IN ('queued','running')"),
+        ),
+        Index("ix_sync_ready", "status", "available_at"),
+        Index("ix_sync_history", "user_id", "account_id", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    is_demo: Mapped[bool]
+    status: Mapped[str] = mapped_column(String(16))
+    mode: Mapped[str | None] = mapped_column(String(16))
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retry_attempt: Mapped[int] = mapped_column(default=0)
+    seen_count: Mapped[int] = mapped_column(default=0)
+    imported_count: Mapped[int] = mapped_column(default=0)
+    duplicate_count: Mapped[int] = mapped_column(default=0)
+    failed_count: Mapped[int] = mapped_column(default=0)
+    truncated: Mapped[bool] = mapped_column(default=False)
+    error_code: Mapped[str | None] = mapped_column(String(48))
+
+
+class Communication(Timestamps, Base):
+    __tablename__ = "communications"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id", "account_id", "is_demo"],
+            ["connected_accounts.user_id", "connected_accounts.id", "connected_accounts.is_demo"],
+            ondelete="CASCADE", name="fk_communication_account_owner_mode",
+        ),
+        UniqueConstraint("account_id", "external_message_id", name="uq_account_external_message"),
+        Index("ix_account_communications", "user_id", "account_id", "received_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID]
+    account_id: Mapped[UUID]
+    is_demo: Mapped[bool]
+    external_message_id: Mapped[str] = mapped_column(String(255))
+    thread_id: Mapped[str | None] = mapped_column(String(255))
+    sender: Mapped[str] = mapped_column(String(512))
+    subject: Mapped[str] = mapped_column(String(512))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    snippet: Mapped[str] = mapped_column(String(500))
+    body_excerpt: Mapped[str] = mapped_column(String(4000))
+    content_hash: Mapped[str] = mapped_column(String(64))
+    attachment_names: Mapped[list[str]] = mapped_column(JSON)

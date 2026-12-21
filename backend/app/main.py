@@ -7,10 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.v1 import auth, profiles
+from app.api.v1 import accounts, auth, profiles
+from app.connectors import ConnectorRegistry, GmailConnector, MockGmailConnector
 from app.core.config import Settings
 from app.core.errors import ApiError, error_response, register_errors
 from app.db.session import get_db, make_engine
+from app.services.gmail_consent import GmailConsent
+from app.services.mailbox_keys import MailboxKeys
+from app.services.sync_runner import LocalJobRunner, SyncService
 
 logger = logging.getLogger("adap")
 PREFIX = "/api/v1"
@@ -19,6 +23,14 @@ PREFIX = "/api/v1"
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     engine = make_engine(settings)
+    sessions = sessionmaker(engine, expire_on_commit=False)
+    gmail = GmailConnector(settings.gmail_client_id, settings.gmail_client_secret, settings.gmail_redirect_uri)
+    connectors = ConnectorRegistry()
+    connectors.register("gmail", gmail)
+    connectors.register("demo", MockGmailConnector())
+    keys = MailboxKeys.from_settings(settings) if settings.gmail_enabled else None
+    sync_service = SyncService(sessions, settings, connectors, keys)
+    runner = LocalJobRunner(sync_service)
 
     # Access logs can contain OAuth callback query strings. Log only safe event names.
     for name in ("uvicorn.access", "httpx", "httpcore", "sqlalchemy.engine", "google.auth"):
@@ -26,13 +38,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        yield
-        engine.dispose()
+        if settings.sync_worker_enabled:
+            runner.start()
+        try:
+            yield
+        finally:
+            if settings.sync_worker_enabled:
+                await runner.stop()
+            engine.dispose()
 
     app = FastAPI(title="ADAP AI", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.engine = engine
-    app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
+    app.state.session_factory = sessions
+    app.state.gmail = gmail
+    app.state.gmail_consent = GmailConsent()
+    app.state.sync_service = sync_service
+    app.state.job_runner = runner
     register_errors(app)
 
     @app.middleware("http")
@@ -68,4 +90,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(auth.router, prefix=PREFIX)
     app.include_router(profiles.router, prefix=PREFIX)
+    app.include_router(accounts.router, prefix=PREFIX)
     return app
