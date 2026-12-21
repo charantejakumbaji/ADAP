@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 246" aria-hidden="true">
+              <ellipse cx="154" cy="203" rx="119" ry="23" fill="#1c194a"/>
+              <g stroke-linejoin="round" stroke-linecap="round">
+                <!-- Turquoise reference book and ribbon -->
+                <path d="M38 154 186 117l83 45v18l-149 46-82-50q-11-7 0-22" fill="#258b8c"/>
+                <path d="M119 204 267 161v15l-148 45q-8-6 0-17" fill="#d4fff6"/>
+                <path d="m38 154 144-41 87 49-151 45z" fill="#46d7bf"/>
+                <path d="m177 191 19-5 10 6-1 23-9-6-9 10v-22z" fill="#ff875a"/>
+                <!-- Lavender notebook -->
+                <path d="m56 121 149-37 41 53v19l-114 38-93-42q-7-9 0-22z" fill="#7d73d8"/>
+                <path d="m43 127 90 43 110-32v14l-110 37-90-42q-8-9 0-20" fill="#fcf4dc"/>
+                <path d="m43 136 90 46 108-35" stroke="#dbbfaf" stroke-width="2" fill="none"/>
+                <path d="m37 129 115-40 95 48-114 39z" fill="#b8aaff"/>
+                <!-- A page with a folded corner -->
+                <g transform="translate(95 12) rotate(12 62 78)">
+                  <path d="M1 11Q1 1 12 1h88l24 25v107q0 9-10 9H10q-9 0-9-9z" fill="#9284eb" transform="translate(-5 6)"/>
+                  <path d="M1 11Q1 1 12 1h88l24 25v107q0 9-10 9H10q-9 0-9-9z" fill="#fffbef"/>
+                  <path d="M99 1v19q0 7 8 7h17z" fill="#e4dac6"/>
+                  <path d="M21 29h47" stroke="#2f2866" stroke-width="7"/>
+                  <g stroke-width="4" fill="none">
+                    <path d="M45 55h51M45 80h39M45 105h55" stroke="#b7b2d1"/>
+                    <path d="m19 54 5 5 10-12m-15 32 5 5 10-12" stroke="#188578"/>
+                    <rect x="20" y="99" width="12" height="12" rx="3" stroke="#766cac" stroke-width="3"/>
+                  </g>
+                </g>
+                <g transform="translate(267 34) rotate(37)">
+                  <rect width="20" height="128" rx="6" fill="#fc9873"/>
+                  <path d="M0 18h20v108l-10 24L0 126z" fill="#ffe0a6"/>
+                  <path d="M0 18h20v108l-6-4-7 4-7-4z" fill="#f3a93b"/>
+                  <path d="M0 18h8v107l-8-3z" fill="#ffe27d"/>
+                  <path d="M0 14h20v8H0z" fill="#c0d7ff"/>
+                  <path d="m6 140 4 10 4-10z" fill="#332452"/>
+                </g>
+                <g fill="#ffe193">
+                  <path d="M48 43q1 16 16 17-14 2-16 18-2-16-16-18 15-1 16-17M246 16q1 9 10 11-8 0-10 11-2-10-10-11 9-1 10-11"/>
+                </g>
+                <path d="m62 101-16-3m23-10L59 76m203 43 13-2m-18-10 7-10" fill="none" stroke="#b9a9ff" stroke-width="4"/>
+              </g>
+            </svg>

@@ -1,0 +1,13 @@
+[project]
+name = "adap-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

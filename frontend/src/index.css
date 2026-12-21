@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* Copied from docs/ui-ux/design-tokens.json so this package builds independently. */
+:root {
+  --background: #f6f7fa;
+  --foreground: #1c2035;
+  --card: #ffffff;
+  --muted: #eff1f6;
+  --muted-foreground: #555e76;
+  --border: #dfe3ed;
+  --input: #80889c;
+  --primary: #5143c6;
+  --primary-hover: #3e32a6;
+  --accent: #eeecff;
+  --secondary: #f3f4f9;
+  --success: #11654f;
+  --success-soft: #def6ec;
+  --warning: #854200;
+  --warning-soft: #fff0d5;
+  --destructive: #aa2845;
+  --danger-soft: #ffe7ee;
+  --info: #1d549a;
+  --info-soft: #e5f0ff;
+  --hero: #2b2860;
+  --hero-muted: #dfddff;
+  --ring: #5445d3;
+  --card-foreground: #1c2035;
+  --popover: #ffffff;
+  --popover-foreground: #1c2035;
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #1c2035;
+  --accent-foreground: #3e32a6;
+  --destructive-foreground: #ffffff;
+  --danger: #aa2845;
+  --danger-foreground: #ffffff;
+  --success-foreground: #ffffff;
+  --warning-foreground: #ffffff;
+  --info-foreground: #ffffff;
+  --hero-foreground: #ffffff;
+  --hero-highlight: #ffdf94;
+  --hero-check: #8aeacb;
+  --accent-hover: #e2deff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c2035;
+  --sidebar-primary: #5143c6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eeecff;
+  --sidebar-accent-foreground: #3e32a6;
+  --sidebar-border: #dfe3ed;
+  --sidebar-ring: #5445d3;
+  --radius: 1rem;
+}
+
+@theme inline {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --leading-body: 1.5;
+  --leading-heading: 1.22;
+  --tracking-heading: -0.025em;
+  --tracking-eyebrow: 0.105em;
+  --spacing: 0.25rem;
+  --spacing-sidebar: 14rem;
+  --radius-xs: 0.4375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.75rem;
+  --radius-lg: var(--radius);
+  --radius-full: 9999px;
+  --shadow-card: 0 2px 4px #1c203505;
+  --shadow-dialog: 0 18px 54px #1c203529;
+  --breakpoint-stack: 45rem;
+  --breakpoint-desktop: 56.25rem;
+  --text-eyebrow: .71875rem;
+  --text-badge: .78125rem;
+  --text-caption: .8125rem;
+  --text-control: .875rem;
+  --text-body: .9375rem;
+  --text-input: 1rem;
+  --text-item: 1.0625rem;
+  --text-section: 1.1875rem;
+  --text-page: clamp(1.75rem, 3vw, 2.125rem);
+  --text-cover: clamp(1.875rem, 4vw, 3rem);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-hero: var(--hero);
+  --color-hero-muted: var(--hero-muted);
+  --color-ring: var(--ring);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info-foreground: var(--info-foreground);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-highlight: var(--hero-highlight);
+  --color-hero-check: var(--hero-check);
+  --color-accent-hover: var(--accent-hover);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-body leading-body text-foreground;
+    overflow-wrap: anywhere;
+  }
+
+  h1, h2, h3 {
+    @apply font-bold leading-heading tracking-heading;
+  }
+
+  h1 {
+    @apply text-page;
+  }
+
+  h2 {
+    @apply text-section;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  svg.lucide {
+    stroke-width: 1.8;
+    flex-shrink: 0;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  :where(a, button, input, textarea, [tabindex]) {
+    scroll-margin-block: 6rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .side-link, .bottom-link {
+    @apply flex items-center font-medium text-muted-foreground hover:bg-background;
+  }
+
+  .side-link {
+    @apply min-h-11 gap-2.5 rounded-sm px-3 py-2.5 text-control;
+  }
+
+  .bottom-link {
+    @apply min-h-16 flex-1 flex-col justify-center gap-1 border-t-[3px] border-transparent text-badge;
+  }
+
+  .side-link[aria-current="page"], .bottom-link[aria-current="page"] {
+    @apply border-primary bg-sidebar-accent font-semibold text-sidebar-accent-foreground;
+  }
+
+  .side-link[aria-current="page"] {
+    @apply border-l-[3px] pl-[9px];
+  }
+
+  .workspace-layout {
+    @apply grid grid-cols-1 items-start gap-4 stack:grid-cols-[minmax(0,1.55fr)_minmax(268px,1fr)] xl:grid-cols-[minmax(0,1.8fr)_minmax(302px,1fr)] xl:gap-5.5;
+  }
+}

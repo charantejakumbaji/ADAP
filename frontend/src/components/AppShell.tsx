@@ -1,0 +1,83 @@
+import { useState } from "react"
+import { ChevronRight, LayoutDashboard, LogOut, UserRound } from "lucide-react"
+import { Link, NavLink, Outlet } from "react-router-dom"
+import { errorMessage } from "@/api/client"
+import { Brand, DemoBanner } from "@/components/Brand"
+import { ErrorNotice } from "@/components/Status"
+import { Button } from "@/components/ui/button"
+import { useAuth } from "@/features/session/AuthProvider"
+
+export function AppShell() {
+  const { session, signOut } = useAuth()
+  const [pending, setPending] = useState(false)
+  const [failure, setFailure] = useState("")
+  if (!session) return null
+  const demo = session.mode === "demo"
+  const profilePath = session.profile_complete ? "/profile/edit" : "/profile/setup"
+
+  async function logout() {
+    setFailure("")
+    setPending(true)
+    try {
+      await signOut()
+    } catch (error) {
+      setFailure(errorMessage(error))
+      setPending(false)
+    }
+  }
+
+  return (
+    <div className="desktop:pl-sidebar">
+      <aside className="fixed inset-y-0 left-0 hidden w-sidebar flex-col overflow-y-auto border-r bg-sidebar px-3.5 pt-6 pb-4 desktop:flex">
+        <div className="mx-3 mb-3"><Brand /></div>
+        <nav aria-label="Workspace" className="mt-7 space-y-1">
+          <p className="mx-3 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Workspace</p>
+          {session.profile_complete && (
+            <NavLink className="side-link" to="/dashboard">
+              <LayoutDashboard aria-hidden size={19} />Dashboard
+            </NavLink>
+          )}
+          <NavLink className="side-link" to={profilePath}>
+            <UserRound aria-hidden size={19} />Student profile
+          </NavLink>
+        </nav>
+        <Link to={profilePath} className="mt-auto flex items-center gap-2.5 rounded-sm p-2.5 hover:bg-background">
+          <span className="grid size-9 shrink-0 place-content-center rounded-full bg-hero text-hero-foreground">
+            <UserRound aria-hidden size={18} />
+          </span>
+          <span className="min-w-0 grow text-control font-semibold">
+            {demo ? "Demo student" : "Student account"}
+            <span className="block truncate text-caption font-normal text-muted-foreground">
+              {session.email ?? "Synthetic profile"}
+            </span>
+          </span>
+          <ChevronRight size={16} aria-hidden />
+        </Link>
+      </aside>
+
+      <header className="sticky top-0 z-10 flex min-h-15 flex-wrap items-center justify-between gap-1 border-b bg-card px-3.5 py-2 stack:min-h-17 stack:px-[clamp(24px,3.5vw,56px)]">
+        {demo ? <DemoBanner /> : (
+          <>
+            <div className="desktop:hidden"><Brand /></div>
+            <span className="hidden text-control font-medium text-muted-foreground desktop:block">Student workspace</span>
+          </>
+        )}
+        <Button type="button" variant="ghost" className="px-2" onClick={logout} disabled={pending}>
+          <LogOut size={17} aria-hidden />{pending ? "Signing out…" : "Sign out"}
+        </Button>
+      </header>
+
+      <main id="main" className="mx-auto max-w-[1400px] px-4 pt-6 pb-28 stack:px-[clamp(24px,3.5vw,56px)] stack:pt-8 desktop:pb-12">
+        {failure && <div className="mb-4"><ErrorNotice message={failure} /></div>}
+        <Outlet />
+      </main>
+
+      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card pb-[env(safe-area-inset-bottom)] desktop:hidden">
+        {session.profile_complete && (
+          <NavLink className="bottom-link" to="/dashboard"><LayoutDashboard aria-hidden size={19} />Home</NavLink>
+        )}
+        <NavLink className="bottom-link" to={profilePath}><UserRound aria-hidden size={19} />Profile</NavLink>
+      </nav>
+    </div>
+  )
+}

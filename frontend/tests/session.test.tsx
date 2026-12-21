@@ -1,0 +1,127 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { MemoryRouter } from "react-router-dom"
+import { describe, expect, it, vi } from "vitest"
+import { App } from "@/App"
+import type { Session } from "@/api/client"
+
+const signedIn: Session = {
+  id: "test-student", email: "student@example.test", mode: "real",
+  profile_complete: true, csrf_token: "sample",
+}
+
+const signedOut = () => Response.json({ error: { code: "unauthorized", message: "Sign in." } }, { status: 401 })
+
+function open(path: string, handler: (route: string, options: RequestInit) => Response | undefined = () => undefined) {
+  const fetch = vi.fn((url: string, options: RequestInit) => {
+    const route = new URL(url, "http://localhost").pathname.replace(/^.*\/api\/v1/, "")
+    const reply = handler(route, options)
+    if (reply) return Promise.resolve(reply)
+    if (route === "/auth/config") return Promise.resolve(Response.json({ google_enabled: false, demo_enabled: true }))
+    return Promise.resolve(signedOut())
+  })
+  vi.stubGlobal("fetch", fetch)
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  return fetch
+}
+
+describe("authentication", () => {
+  it("protects the dashboard, labels both fields and focuses the first invalid value", async () => {
+    const fetch = open("/dashboard")
+    const user = userEvent.setup()
+    const email = await screen.findByLabelText("Email address")
+    await user.click(screen.getByRole("button", { name: "Sign in" }))
+    expect(email).toHaveAccessibleDescription("Enter a valid email address.")
+    expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true")
+    await waitFor(() => expect(email).toHaveFocus())
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/auth/login"))).toBe(false)
+    expect(screen.getByRole("button", { name: "Sign in with Google" })).toBeDisabled()
+  })
+
+  it("rejects a mismatched password confirmation before registration", async () => {
+    open("/register")
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: signedIn.email } })
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "x".repeat(12) } })
+    fireEvent.click(screen.getByRole("button", { name: "Register" }))
+    expect(screen.getByLabelText("Confirm password")).toHaveAccessibleDescription("The passwords do not match.")
+  })
+
+  it("checks the registration password length before posting", async () => {
+    const fetch = open("/register")
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: signedIn.email } })
+    for (const label of ["Password", "Confirm password"]) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value: "x".repeat(11) } })
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Register" }))
+    expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true")
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/auth/register"))).toBe(false)
+  })
+
+  it("uses the cookie API and directs a new user to setup, then saves with CSRF", async () => {
+    const fetch = open("/login", (route, options) => {
+      if (route === "/auth/login") return Response.json({ ...signedIn, profile_complete: false })
+      if (route === "/me/profile" && options.method === "GET") return Response.json({}, { status: 404 })
+      if (route === "/me/profile" && options.method === "POST") {
+        return Response.json({ ...JSON.parse(String(options.body)), version: 1, profile_complete: true })
+      }
+    })
+
+    const password = "x".repeat(12)
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: signedIn.email } })
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } })
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }))
+    const college = await screen.findByLabelText("College")
+    const read = fetch.mock.calls.find(([url, options]) => url.endsWith("/me/profile") && options.method === "GET")
+    expect(new Headers(read?.[1].headers).get("X-CSRF-Token")).toBe(signedIn.csrf_token)
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/login$/), expect.objectContaining({
+      method: "POST",
+      credentials: "include",
+      body: JSON.stringify({ email: signedIn.email, password }),
+    }))
+    fireEvent.change(college, { target: { value: "Sample College" } })
+    fireEvent.change(screen.getByLabelText("Department"), { target: { value: "IT" } })
+    fireEvent.change(screen.getByLabelText("Year of study"), { target: { value: "3" } })
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }))
+    expect(await screen.findByText("No tasks yet")).toBeVisible()
+    const save = fetch.mock.calls.find(([url, options]) => url.endsWith("/me/profile") && options.method === "POST")
+    const headers = new Headers(save?.[1].headers)
+    expect(headers.get("X-CSRF-Token")).toBe(signedIn.csrf_token)
+    expect(headers.get("X-Requested-With")).toBe("ADAP")
+    expect(screen.queryByText("Demo mode")).not.toBeInTheDocument()
+  })
+
+  it("shows an explicit demo banner and signs out without retaining the workspace", async () => {
+    open("/login", route => {
+      if (route === "/demo/sessions") return Response.json({ ...signedIn, mode: "demo", email: null })
+      if (route === "/auth/logout") return new Response(null, { status: 204 })
+    })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "Demo login" }))
+    expect(await screen.findByText("Demo mode")).toBeVisible()
+    expect(screen.getByText("Synthetic emails")).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Sign out" }))
+    expect(await screen.findByText("Welcome back")).toBeVisible()
+    expect(screen.queryByText("Demo mode")).toBeNull()
+  })
+
+  it("restores an expired session once and keeps an incomplete profile out of the dashboard", async () => {
+    const fetch = open("/dashboard", route => {
+      if (route === "/auth/refresh") return Response.json({ ...signedIn, profile_complete: false })
+      if (route === "/me/profile") return Response.json({}, { status: 404 })
+    })
+    expect(await screen.findByLabelText("College")).toBeInTheDocument()
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith("/auth/refresh"))).toHaveLength(1)
+    expect(screen.queryByText("No tasks yet")).toBeNull()
+  })
+
+  it("explains an unsuccessful Google callback and only links to the backend when enabled", async () => {
+    open("/login?error=google", route => {
+      if (route === "/auth/config") return Response.json({ google_enabled: true, demo_enabled: false })
+    })
+    expect(await screen.findByRole("alert")).toHaveTextContent("Google sign-in did not finish")
+    expect(await screen.findByRole("link", { name: "Sign in with Google" })).toHaveAttribute(
+      "href", expect.stringMatching(/\/auth\/google\/start$/),
+    )
+    expect(screen.queryByRole("button", { name: "Demo login" })).toBeNull()
+  })
+})
