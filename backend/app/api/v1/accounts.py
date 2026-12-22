@@ -1,8 +1,10 @@
 """Mailbox consent, sync and deletion for the signed-in student."""
 
 import logging
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
+from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Query, Request, Response
@@ -18,6 +20,8 @@ from app.core.errors import ApiError
 from app.db.models import Communication, ConnectedAccount, SyncRun, User
 from app.services import auth
 from app.services.gmail_consent import COOKIE_NAME, COOKIE_PATH, FLOW_SECONDS, PendingConsent
+from app.services.mailbox_cleanup import delete_task_history
+from app.services.manual_extraction import ExtractionState
 from app.services.sync_runner import cancel_pending, enqueue, owned_account, utc
 
 router = APIRouter(tags=["Connected accounts"])
@@ -82,6 +86,7 @@ class MessageView(BaseModel):
     received_at: Timestamp
     snippet: str
     is_demo: bool
+    extraction: ExtractionState | None = None
 
 
 class MessagesView(BaseModel):
@@ -304,17 +309,45 @@ def read_sync_run(run_id: UUID, user: Student, db: Database) -> RunView:
     return RunView.model_validate(run)
 
 
+@router.get("/communications/{communication_id}/gmail")
+def open_gmail(communication_id: UUID, user: Student, db: Database) -> RedirectResponse:
+    """Ask Google which mailbox to use. Never put our tokens or an email address in the URL."""
+    message_id = db.scalar(select(Communication.external_message_id).join(ConnectedAccount).where(
+        Communication.id == communication_id, Communication.user_id == user.id,
+        Communication.is_demo.is_(False), ConnectedAccount.provider == "gmail",
+    ))
+    if user.mode != "real" or not message_id or not re.fullmatch(r"[A-Za-z0-9_-]{1,255}", message_id):
+        raise ApiError(404, "SOURCE_UNAVAILABLE", "Gmail source unavailable.")
+    # Gmail web links are best effort. A numeric mailbox slot varies between browsers.
+    destination = f"https://mail.google.com/mail/#all/{message_id}"
+    return RedirectResponse("https://accounts.google.com/AccountChooser?" +
+                            urlencode({"continue": destination}), status_code=303)
+
+
 @router.get("/accounts/{account_id}/communications")
 def read_communications(
-    account_id: UUID, user: Student, db: Database,
+    account_id: UUID, request: Request, user: Student, db: Database,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=10000)] = 0,
 ) -> MessagesView:
-    _my_account(db, user, account_id)
+    account = _my_account(db, user, account_id)
     messages = db.scalars(select(Communication).where(
         Communication.account_id == account_id, Communication.user_id == user.id,
-    ).order_by(Communication.received_at.desc(), Communication.id.desc()).limit(limit).offset(offset))
-    return MessagesView(items=[MessageView.model_validate(message) for message in messages])
+    ).order_by(Communication.received_at.desc(), Communication.id.desc()).limit(limit).offset(offset)).all()
+    states = {}
+    if user.mode == "demo" and account.is_demo:
+        states = request.app.state.demo_extractor.states(db, account, messages)
+    items = [MessageView.model_validate(message) for message in messages]
+    for item in items:
+        item.extraction = states.get(item.id)
+    return MessagesView(items=items)
+
+
+@router.post("/communications/{communication_id}/extract")
+def extract_notice(communication_id: UUID, request: Request, user: Student, db: Database) -> ExtractionState:
+    if user.mode != "demo":
+        raise ApiError(403, "DEMO_ONLY", "Extraction is available only for synthetic demo notices.")
+    return request.app.state.demo_extractor.extract(db, user.id, communication_id)
 
 
 def _remove(request: Request, account: ConnectedAccount, db: Database, *, purge: bool) -> DisconnectView:
@@ -335,6 +368,7 @@ def _remove(request: Request, account: ConnectedAccount, db: Database, *, purge:
     account.next_sync_at = None
     account.revocation_pending_until = now + timedelta(minutes=2) if token else None
     if purge:
+        delete_task_history(db, [user_id], account_id)
         if token is None:
             db.delete(account)
         else:

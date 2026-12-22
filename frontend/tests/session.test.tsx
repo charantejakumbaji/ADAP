@@ -19,6 +19,7 @@ function open(path: string, handler: (route: string, options: RequestInit) => Re
     if (reply) return Promise.resolve(reply)
     if (route === "/auth/config") return Promise.resolve(Response.json({ google_enabled: false, demo_enabled: true }))
     if (route === "/accounts") return Promise.resolve(Response.json({ gmail_enabled: false, accounts: [] }))
+    if (route === "/reviews/count") return Promise.resolve(Response.json({ total: 0 }))
     return Promise.resolve(signedOut())
   })
   vi.stubGlobal("fetch", fetch)

@@ -2,19 +2,18 @@
 
 ADAP AI will turn college emails into explainable opportunities and deadlines. **Milestone 2** adds read-only Gmail connections and sync to the student accounts and profiles from Milestone 1. Demo mode imports synthetic email without Google credentials or an AI service. The app uses Neon PostgreSQL for normal use. Docker is optional.
 
-Read the build summaries to prepare for a mentor presentation. [Milestone 1](docs/milestone-1-summary.md) · [Milestone 2](docs/milestone-2-summary.md)
+Read the build summaries to prepare for a mentor presentation. [Milestone 1](docs/milestone-1-summary.md) · [Milestone 2](docs/milestone-2-summary.md) · [Milestone 3 through task history](docs/milestone-3-preview.md)
 
 Find the implementation details in the [architecture and ER diagram](docs/architecture.md), [API contract](docs/api.md) and [screen designs](docs/ui-ux/01-screens.md).
 
 ## Run this configured workspace
 
-In two PowerShell terminals, start at the repository root. For a new checkout, follow the setup below first.
+In two PowerShell terminals, start at the repository root. For a new checkout, follow the setup below first. Run database upgrades separately using the migration steps in section 2.
 
 **Terminal 1 · FastAPI**
 
 ```powershell
 Set-Location backend
-.\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
@@ -30,8 +29,13 @@ Open [ADAP AI](http://localhost:5173). Use `localhost` in the browser for both s
 ### Try the complete demo
 
 1. Choose **Demo login**. The synthetic profile is ready to use and the demo banner identifies the session.
-2. Open **Connected accounts**, select **Add demo inbox**, then choose **Sync now**. Open the sync history and select **View synthetic emails**. The sample inbox has 25 messages, including promotional and social examples skipped by default. Repeat the sync to see the imported count stays the same.
-3. Try **Disconnect** to stop syncing while keeping imported messages. Choose **Delete imported data** to remove an inbox and its messages. The dashboard shows the connection and sync summary. AI extraction and task creation are planned for the next milestone.
+2. Open **Connected accounts**, select **Add demo inbox**, then **Sync now**. An existing demo inbox also needs a sync to pick up the new examples. The sample inbox has 27 messages, including two promotional and social examples skipped by default.
+3. Open **Tasks** after sync finishes. One fresh default demo inbox yields seven saved tasks. Open **Operating Systems assignment**, compare the quotes with **Original task fields**, then choose **Edit task** to try a correction.
+4. Open **Review**. A fresh demo starts with six flagged tasks and three proposed changes. Compare both sources before deciding. Use **Review later** when you cannot verify the facts. [Milestone 3 walkthrough](docs/milestone-3-preview.md#stage-374--human-review)
+5. In **Connected accounts → View synthetic emails**, click **Extract task** under **Cloud computing assignment**. Follow the saved title to see its evidence and version 1. Four examples support this action. Try **Database Systems quiz** for an unclear deadline.
+6. **Disconnect** stops sync and keeps the records. **Delete imported data** removes the selected inbox, its messages, tasks and revision history.
+
+The inbox button defaults to offline Mock. For hosted extraction, set `AI_PROVIDER=groq` and `GROQ_API_KEY` in `backend/.env`, then restart FastAPI. Check the provider beside the button before clicking. Only the selected approved synthetic subject and notice text go to Groq as notice data. Sync stays offline for demos. Live Gmail has no extraction button. Successful results are reused even if you switch providers. Try an unused example or another demo inbox to compare. [Stage 3.8 walkthrough](docs/milestone-3-preview.md#stage-38--extract-one-synthetic-notice)
 
 To try a regular account, register with an email and a 12–128 character password. Enter college, department and year of study, then save. Leave unknown CGPA and backlog values blank. Configure Gmail below to connect a real inbox.
 
@@ -66,7 +70,7 @@ if (-not (Test-Path -LiteralPath .env)) {
 
 Edit the ignored `backend/.env` using the table above. Keep the local settings in [the template](backend/.env.example) for HTTP development. The API reads this file and gives process environment variables priority. Check for old exported database variables before migrating. **Do not load the root `.env.local` into the API or migration shell.** The Neon CLI may have pulled credentials for a different branch there.
 
-From the same `backend` directory, apply the migration and confirm the revision.
+For a fresh setup, confirm the target Neon development branch before applying migrations. From the same `backend` directory, apply the migration and confirm the revision.
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -74,6 +78,8 @@ From the same `backend` directory, apply the migration and confirm the revision.
 ```
 
 Migration `0001_identity_profiles` creates the identity tables. `0002_gmail_sync` adds the account, import and sync-run tables. Repeating `upgrade head` applies pending changes. The first request can take a few seconds if the database has scaled to zero. The API checks connections before use, recycles them after 120 seconds and retries a failed checkout once. A continuing outage returns a safe error. Check the branch, both URLs and connectivity before retrying. [Neon scale to zero](https://neon.com/docs/introduction/scale-to-zero)
+
+Revision `0003_task_history` adds AI runs, extractions, tasks and revisions. The next demo sync processes recognized synthetic notices, including older demo imports. Stage 3.7 reads those tables with no additional migration. [Persistence walkthrough](docs/milestone-3-preview.md#stage-36--save-tasks-and-their-history)
 
 ### 3. Install the frontend
 
@@ -109,6 +115,7 @@ This requests only `openid email profile`. The server checks the state, PKCE exc
 
 4. In ignored `backend/.env`, set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REDIRECT_URI` using the Gmail client and its exact redirect above. Populate `TOKEN_ENCRYPTION_KEY` and `MAILBOX_ID_KEY` with separate 32-byte base64url keys. Keep any existing valid keys. Restart the backend after saving. Leave Gmail credentials blank to run the synthetic demo only.
 5. Sign in to a regular ADAP account, complete the profile and open **Connected accounts → Connect Gmail**. Select a test inbox and approve read-only access. After returning to ADAP AI, select **Sync now**. Repeat the connect flow for a second mailbox. If Google revokes or expires a grant, select **Reconnect** on the affected mailbox.
+6. Expand **View imported emails** and choose **Open in Gmail**. Pick the matching mailbox in Google. Gmail may open the conversation or inbox instead of the exact message. Search by subject and date if needed. Live imports remain separate from the synthetic task and review experiment.
 
 An External app in Testing supports up to **100 test users**. The Gmail grant and its refresh token expire **seven days after consent**. The backend refreshes short-lived access tokens during that window. [Google Cloud audience limits](https://support.google.com/cloud/answer/15549945)
 
@@ -190,6 +197,17 @@ The starting Milestone 1 audit passed 30 backend tests, 21 frontend tests and th
 - **Disconnect** stops import, erases ADAP's stored credential and attempts to revoke access at Google. **Delete imported data** also removes the inbox, its imports and its sync history from ADAP. Deleting a live inbox requires signing in within the previous 10 minutes. If revocation fails, remove ADAP AI under your Google Account's third-party connections. [Manage Google Account connections](https://myaccount.google.com/connections)
 - The rate limiter and job runner are for one API process. After an abrupt shutdown, a claimed job that never finished is recovered after its two-hour deadline. The pilot has no password reset, email verification or multi-device sessions. Before a deployment, use HTTPS, set `COOKIE_SECURE=true`, keep the API and frontend on the same site, configure the exact allowed origin and route browser deep links to `index.html`. Keep OAuth callback query strings out of proxy logs too.
 
-## Next milestone
+## Milestone 3 · Synthetic AI provider check
 
-Milestone 3 will turn normalized emails into structured candidates for tasks, deadlines and opportunities. Prepare sample student notices with expected outcomes, including ambiguous dates and eligibility conditions. The synthetic inbox works for development. Add a consenting test Gmail inbox only if you want to verify live import. No AI key is needed for Milestone 2.
+Set `AI_PROVIDER=mock` in `backend/.env` for the offline provider, or `AI_PROVIDER=groq` to use the hosted model with `GROQ_API_KEY`. From the project root, run the same command for either choice.
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m app.ai.groq_smoke
+```
+
+From `backend`, run `.\.venv\Scripts\python.exe -m app.ai.evaluate` to check four more synthetic notices with the same provider. Groq uses one request per notice. Demo sync uses the offline mock provider and Tasks reads stored results. [Switch providers and follow the data through the code](docs/milestone-3-preview.md)
+
+For Stage 3.4, run `python -m app.ai.evaluate --review` from `backend` with the virtual environment active. The command checks three synthetic notices with the selected provider, blocks an instruction override locally and shows how Python checks three deadline answers.
+
+For Stage 3.5, use `python -m app.ai.evaluate --accuracy` from the same terminal. Groq processes 12 fixed synthetic notices in about two minutes. Mock replays the labels to check the scorer offline. [How to calculate and explain the scores](docs/milestone-3-preview.md#stage-35--measure-extraction-accuracy)

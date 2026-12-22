@@ -32,9 +32,66 @@ Run the [setup](../README.md) and open [interactive API documentation](http://lo
 | `GET /accounts/gmail/callback` | Validates the one-use state, signed-in student and mailbox selection. Exchanges the code for a Gmail grant using PKCE, then redirects to `/accounts` with a safe `gmail` outcome. |
 | `POST /accounts/{id}/sync` | 202 with a queued sync run or the account's existing queued or running job. |
 | `GET /sync-runs/{id}` | Returns the caller's run status and counts for polling. |
-| `GET /accounts/{id}/communications` | Returns `{ "items": [...] }` with owned message metadata for this mailbox. Each item has `id`, `sender`, `subject`, `received_at`, `snippet` and `is_demo`. `limit` defaults to 25 and accepts 1–100. `offset` defaults to 0 and accepts 0–10,000. Text is untrusted. |
+| `GET /accounts/{id}/communications` | Returns `{ "items": [...] }` with owned message metadata for this mailbox. Each item has `id`, `sender`, `subject`, `received_at`, `snippet`, `is_demo` and `extraction` (null for live mail and unsupported examples). `limit` defaults to 25 and accepts 1–100. `offset` defaults to 0 and accepts 0–10,000. Text is untrusted. |
+| `POST /communications/{id}/extract` | Demo only. No request body. Use the session and CSRF headers. Runs one approved synthetic notice with the configured provider or returns its saved result. |
 | `POST /accounts/{id}/disconnect` | Stops new syncs, clears local credentials and attempts remote revocation. Preserves imports. |
 | `DELETE /accounts/{id}` | Disconnects and deletes the selected mailbox, its imports and its sync runs. A live mailbox purge requires sign-in within the previous 10 minutes. |
+
+### Single-notice extraction
+
+The POST result and the GET item's non-null `extraction` use the same shape. Opening an inbox never calls a model.
+
+| Field | Meaning |
+|---|---|
+| `status` | `ready`, `running`, `success`, `failed` or `unavailable`. Check this even for HTTP 200. |
+| `provider`, `model` | Configured provider and model for a new attempt or the original ones for a saved success. |
+| `tasks` | Current saved tasks with `id`, `title`, nullable `action` and `needs_review`. |
+| `pending`, `rejected` | Counts of suggestions awaiting a decision or dismissed. A successful result may have no candidates. |
+| `error` | Safe guidance or null. Provider response bodies stay private. |
+
+Repeat a failed POST to retry. A successful run is reused, including empty results and later student edits. A concurrent attempt returns 409. After two minutes an interrupted run can be retried. Missing session gives 401, failed CSRF or a regular student gives 403, foreign or unsupported IDs give 404, inactive inbox gives 409, local Groq throttling gives 429 and unavailable server settings give 503. Upstream errors are stored as failed attempts with a safe message.
+
+### Milestone 3 demo task preview
+
+Stage 3.7 reads saved tasks and records student decisions. The worker runs extraction during sync. All task and review routes require an authenticated demo session. Signed-out requests receive 401 and regular sessions receive 403. Missing, deleted and other students' records return the same 404 for an individual resource. Invalid parameters return 422. IDs are UUIDs.
+
+| Request | Result |
+|---|---|
+| `GET /tasks` | `items`, filtered `total`, `limit`, `offset` and owned demo `inboxes` with `id` and `email`. Pending change notices stay outside the list. A foreign inbox filter matches zero tasks. |
+| `GET /tasks/{task_id}` | One current task in the same format as a list item. |
+| `GET /communications/{communication_id}?task_id={task_id}` | Requires a linked extraction for that task and message. Returns `id`, `subject`, `sender`, `received_at`, `expired` and exact plain-text `quotes`. After 24 hours the evidence expires and the quotes array is empty. Render all text literally. |
+| `GET /tasks/{task_id}/revisions` | `items` newest version first. Each has `version`, `created_at`, `actor`, `change_type`, `reason_code`, `changed_fields` keyed by field with `old` and `new` values, and nullable `source_id` for the motivating communication. |
+
+List parameters are optional and combine with AND. For example, `GET /api/v1/tasks?q=lab&category=internship&needs_review=true`.
+
+- `q` searches titles and actions for a literal substring, case-insensitive, up to 100 characters. `account_id` selects an inbox.
+- `category` accepts assignment, exam, internship, event or scholarship. `progress` accepts open, completed or dismissed. `needs_review` is a boolean.
+- `sort=deadline` orders by calendar day in India with missing deadlines last. `sort=created` shows newest first. `limit` defaults to 10 (1–100), `offset` to 0 (0–10,000).
+
+A task contains `id`, `account_id`, `version`, `created_at`, `title`, `kind`, `category`, `action`, `progress`, `notice_state`, `deadline_state`, `deadline_date`, `deadline_at`, `eligibility_text`, `review_reasons` (unresolved field names), `review_details` (explanations), `protected_fields` and `sources`. Optional facts can be null. Each source has a communication `id`, `subject`, `received_at`, link `reason`, `provider` and `model`. Quote text is fetched separately. Student matching, priority and confidence scores remain future work.
+
+### Human review and corrections
+
+| Request | Contract |
+|---|---|
+| `GET /reviews/count` | Returns `total` for the navigation badge. Each active task with unresolved fields counts once, plus one per pending extraction. |
+| `GET /reviews` | Returns `total`, `inboxes`, flagged `tasks` and `proposals`. Each proposal includes extraction `id`, `account_id`, `reason`, bounded `source` evidence, eligible `targets` with current versions, and `can_separate`. |
+| `PATCH /tasks/{task_id}` | Requires `expected_version` and at least one of `title`, `category`, `action`, `deadline`, `eligibility`. Returns the saved task. Text accepts 1–500 trimmed characters. Categories match the list filter. Omitted fields remain unchanged. Null action, deadline or eligibility reopens that field for review. |
+| `POST /extractions/{extraction_id}/resolve` | Send `decision` with `reject`, `separate` or `confirm`. Only confirmation takes a matching `task_id`, `expected_version` and, for an extension, a verified later `deadline`. Returns `task_id` or null on rejection. |
+
+Both writes require the browser mutation headers and current CSRF token. Never submit a student ID. A stale version, an unavailable match or a repeated decision returns 409. Reload to compare the latest version before resubmitting. Review later leaves the record untouched. The `needs_review` filter and queue include only active flagged tasks. Cancellation keeps historical flags but stops review prompts.
+
+Example correction with an optional 24-hour clock in IST. Omit `clock` for a calendar date with no hour.
+
+```json
+{"expected_version": 1, "action": "Register", "deadline": {"day": "2027-02-14", "clock": "17:00"}}
+```
+
+### Opening a live Gmail source
+
+Each task source reference and evidence response includes the communication's `is_demo` flag. The shared Gmail shortcut requires a regular session and an explicitly live source. For now the live shortcut appears in Connected accounts. All tasks and proposals use synthetic evidence.
+
+`GET /communications/{communication_id}/gmail` is a browser navigation for a regular session. It checks the imported message owner and Gmail account, validates the stored provider ID and returns a 303 to Google's account chooser with a Gmail web destination. It returns 404 for synthetic, missing, malformed or foreign sources. The URL carries no tokens or email address. Direct navigation is best effort. Choose the matching mailbox and use subject and date as a fallback. The endpoint does not call a model or request more permissions.
 
 ### Profile data
 

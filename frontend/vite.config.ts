@@ -11,6 +11,8 @@ export default defineConfig({
   server: { port: 5173, strictPort: true },
   test: {
     environment: "jsdom",
+    // Limit concurrent browser simulations on student laptops.
+    maxWorkers: 1,
     setupFiles: "./tests/setup.ts",
     restoreMocks: true,
     unstubGlobals: true,

@@ -1,18 +1,36 @@
-import { useState } from "react"
-import { ChevronRight, LayoutDashboard, Link2, LogOut, UserRound } from "lucide-react"
-import { Link, NavLink, Outlet } from "react-router-dom"
-import { errorMessage } from "@/api/client"
+import { useCallback, useEffect, useState } from "react"
+import { ChevronRight, ClipboardCheck, ClipboardList, LayoutDashboard, Link2, LogOut, UserRound } from "lucide-react"
+import { Link, NavLink, Outlet, useLocation, useOutletContext } from "react-router-dom"
+import { api, errorMessage } from "@/api/client"
 import { Brand, DemoBanner } from "@/components/Brand"
 import { ErrorNotice } from "@/components/Status"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/session/AuthProvider"
 
+export function useRefreshReviews() {
+  return useOutletContext<() => void>()
+}
+
 export function AppShell() {
-  const { session, signOut } = useAuth()
+  const { session, signOut, authenticated } = useAuth()
+  const { pathname } = useLocation()
+  const [count, setCount] = useState<number>()
+  const [attempt, setAttempt] = useState(0)
+  const refresh = useCallback(() => setAttempt(value => value + 1), [])
+  useEffect(() => {
+    if (session?.mode !== "demo" || !session.profile_complete) return
+    let current = true
+    authenticated(api.reviewCount).then(
+      result => { if (current) setCount(result.total) },
+      () => { if (current) setCount(undefined) },
+    )
+    return () => { current = false }
+  }, [authenticated, session, pathname, attempt])
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState("")
   if (!session) return null
   const demo = session.mode === "demo"
+  const reviewLabel = count ? "Review, " + count + " pending" : "Review"
   const profilePath = session.profile_complete ? "/profile/edit" : "/profile/setup"
 
   async function logout() {
@@ -37,6 +55,11 @@ export function AppShell() {
               <NavLink className="side-link" to="/dashboard">
                 <LayoutDashboard aria-hidden size={19} />Dashboard
               </NavLink>
+              {demo && <NavLink className="side-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>}
+              {demo && <NavLink className="side-link" to="/reviews" aria-label={reviewLabel}>
+                <ClipboardCheck aria-hidden size={19} />Review
+                {!!count && <span className="ml-auto rounded-full bg-warning-soft px-2 text-caption text-warning">{count}</span>}
+              </NavLink>}
               <p className="mx-3 mt-5 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Account</p>
               <NavLink className="side-link" to="/accounts">
                 <Link2 aria-hidden size={19} />Connected accounts
@@ -75,13 +98,17 @@ export function AppShell() {
 
       <main id="main" className="mx-auto max-w-[1400px] px-4 pt-6 pb-28 stack:px-[clamp(24px,3.5vw,56px)] stack:pt-8 desktop:pb-12">
         {failure && <div className="mb-4"><ErrorNotice message={failure} /></div>}
-        <Outlet />
+        <Outlet context={refresh} />
       </main>
 
       <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card pb-[env(safe-area-inset-bottom)] desktop:hidden">
         {session.profile_complete && (
           <>
             <NavLink className="bottom-link" to="/dashboard"><LayoutDashboard aria-hidden size={19} />Home</NavLink>
+            {demo && <NavLink className="bottom-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>}
+            {demo && <NavLink className="bottom-link" to="/reviews" aria-label={reviewLabel}>
+              <ClipboardCheck aria-hidden size={19} /><span>Review{count ? " " + count : ""}</span>
+            </NavLink>}
             <NavLink className="bottom-link" to="/accounts"><Link2 aria-hidden size={19} />Accounts</NavLink>
           </>
         )}

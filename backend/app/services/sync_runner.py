@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Protocol
 from uuid import UUID
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -15,7 +15,9 @@ from app.connectors import ConnectorError, ConnectorRegistry, ReconnectRequired,
 from app.core.config import Settings
 from app.core.errors import ApiError
 from app.db.models import Communication, ConnectedAccount, SyncRun, User
+from app.services.mailbox_cleanup import expire_demo_users
 from app.services.mailbox_keys import MailboxKeys
+from app.services.task_store import save_demo_imports
 
 logger = logging.getLogger("adap")
 PENDING = ("queued", "running")
@@ -86,7 +88,7 @@ class SyncService:
 
     def schedule(self, now: datetime) -> None:
         with self.sessions.begin() as db:
-            db.execute(delete(User).where(User.mode == "demo", User.demo_expires_at <= now))
+            expire_demo_users(db, now)
             stale = db.execute(select(SyncRun.user_id, SyncRun.account_id).where(
                 SyncRun.status == "running", SyncRun.started_at < now - STALE_AFTER,
             )).all()
@@ -252,6 +254,8 @@ class SyncService:
             ))
             run.imported_count += 1
             existing.add(item.external_message_id)
+        if account.is_demo:
+            save_demo_imports(db, run)
 
     def next_delay(self) -> float:
         with self.sessions() as db:

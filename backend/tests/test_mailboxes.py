@@ -12,7 +12,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.connectors.gmail import GMAIL_SCOPE
 from app.core.config import Settings
-from app.db.models import Communication, ConnectedAccount, SyncRun, User
+from app.db.models import AIRun, Communication, ConnectedAccount, SyncRun, User
 from app.services.mailbox_keys import MailboxKeys, rotate_keys
 
 KEY_A = urlsafe_b64encode(b"A" * 32).decode()
@@ -205,6 +205,7 @@ def test_live_sync_initial_incremental_and_deduplication(live):
     with live.app.state.session_factory() as db:
         assert all(len(row.body_excerpt) <= 2000 for row in db.scalars(select(Communication)))
         assert db.get(ConnectedAccount, UUID(account_id)).history_id == "200"
+        assert db.scalar(select(func.count()).select_from(AIRun)) == 0
 
 
 def test_partial_sync_retains_rows_then_retries_with_exponential_delay(live):
@@ -382,3 +383,26 @@ def test_rejects_invalid_keys_only_when_live_gmail_enabled(field, name):
         Settings(_env_file=None, **{**OPTIONS, field: "sensitive-invalid-key"})
     assert "sensitive-invalid-key" not in str(error.value)
     assert not Settings(_env_file=None, **{field: "not-needed-in-demo"}).gmail_enabled
+
+
+def test_gmail_source_redirect_is_owned_and_uses_a_fixed_destination(live, client_factory):
+    GoogleStub(live)
+    assert _callback(live, _begin(live)) == "connected"
+    mailbox = _accounts(live)[0]["id"]
+    _queue(live, mailbox)
+    assert live.app.state.sync_service.run_one()
+    message = live.get(f"accounts/{mailbox}/communications").json()["items"][0]
+    path = f"communications/{message['id']}/gmail"
+    response = live.get(path)
+    assert response.status_code == 303
+    chooser = urlsplit(response.headers["location"])
+    assert chooser.scheme == "https" and chooser.netloc == "accounts.google.com"
+    assert parse_qs(chooser.query) == {"continue": ["https://mail.google.com/mail/#all/msg-original"]}
+    assert response.headers["referrer-policy"] == "no-referrer"
+    other = client_factory(app=live.app)
+    assert other.get(path).status_code == 401
+    other.post("demo/sessions")
+    assert other.get(path).status_code == 404
+    with live.app.state.session_factory.begin() as db:
+        db.get(Communication, UUID(message["id"])).external_message_id = "https://untrusted.invalid"
+    assert live.get(path).status_code == 404

@@ -6,6 +6,9 @@ import { Dashboard } from "@/features/dashboard/Dashboard"
 import { ProfilePage } from "@/features/profile/ProfilePage"
 import { AuthPage } from "@/features/session/AuthPage"
 import { AuthProvider, useAuth } from "@/features/session/AuthProvider"
+import { DemoTasksPage } from "@/features/tasks/DemoTasksPage"
+import { TaskDetailPage } from "@/features/tasks/TaskDetailPage"
+import { ReviewPage } from "@/features/tasks/ReviewPage"
 
 function AppRoutes() {
   const { session } = useAuth()
@@ -37,6 +40,9 @@ function AppRoutes() {
           <>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/accounts" element={<AccountsPage />} />
+            {session.mode === "demo" && <Route path="/tasks" element={<DemoTasksPage />} />}
+            {session.mode === "demo" && <Route path="/tasks/:taskId" element={<TaskDetailPage />} />}
+            {session.mode === "demo" && <Route path="/reviews" element={<ReviewPage />} />}
             <Route path="/profile" element={<Navigate to="/profile/edit" replace />} />
             <Route path="/profile/edit" element={<ProfilePage />} />
           </>

@@ -1,5 +1,5 @@
 """UTC timestamps, UUID keys and no raw credentials."""
-from datetime import datetime, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -8,6 +8,7 @@ from sqlalchemy import (
     LargeBinary, Numeric, String, Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 
 class Base(DeclarativeBase):
@@ -120,6 +121,7 @@ class UserPreference(Timestamps, Base):
 class ConnectedAccount(Timestamps, Base):
     __tablename__ = "connected_accounts"
     __table_args__ = (
+        Index("uq_account_owner_id", "user_id", "id", unique=True),
         UniqueConstraint("user_id", "id", "is_demo", name="uq_account_owner_mode"),
         UniqueConstraint("user_id", "mailbox_fingerprint", name="uq_user_mailbox"),
         CheckConstraint(
@@ -155,6 +157,7 @@ class ConnectedAccount(Timestamps, Base):
 class SyncRun(Timestamps, Base):
     __tablename__ = "sync_runs"
     __table_args__ = (
+        Index("uq_sync_owner_id", "user_id", "account_id", "id", unique=True),
         ForeignKeyConstraint(
             ["user_id", "account_id", "is_demo"],
             ["connected_accounts.user_id", "connected_accounts.id", "connected_accounts.is_demo"],
@@ -198,6 +201,7 @@ class SyncRun(Timestamps, Base):
 class Communication(Timestamps, Base):
     __tablename__ = "communications"
     __table_args__ = (
+        Index("uq_communication_owner_id", "user_id", "account_id", "id", unique=True),
         ForeignKeyConstraint(
             ["user_id", "account_id", "is_demo"],
             ["connected_accounts.user_id", "connected_accounts.id", "connected_accounts.is_demo"],
@@ -220,3 +224,165 @@ class Communication(Timestamps, Base):
     body_excerpt: Mapped[str] = mapped_column(String(4000))
     content_hash: Mapped[str] = mapped_column(String(64))
     attachment_names: Mapped[list[str]] = mapped_column(JSON)
+
+
+# PostgreSQL uses native JSONB and text arrays. SQLite tests use JSON for both.
+DOCUMENT = JSON().with_variant(JSONB(), "postgresql")
+STRINGS = JSON().with_variant(ARRAY(Text()), "postgresql")
+
+
+class InboxRow(Timestamps):
+    user_id: Mapped[UUID] = mapped_column(primary_key=True, sort_order=-2)
+    account_id: Mapped[UUID] = mapped_column(primary_key=True, sort_order=-1)
+
+
+def document_shape(column: str, shape: str):
+    return CheckConstraint(
+        f"jsonb_typeof({column}) = '{shape}'", name=f"ck_{column}_shape"
+    ).ddl_if(dialect="postgresql")
+
+
+class AIRun(InboxRow, Base):
+    __tablename__ = "ai_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id", "account_id", "communication_id"],
+            ["communications.user_id", "communications.account_id", "communications.id"],
+            ondelete="CASCADE", name="fk_ai_communication",
+        ),
+        ForeignKeyConstraint(
+            ["user_id", "account_id", "sync_run_id"],
+            ["sync_runs.user_id", "sync_runs.account_id", "sync_runs.id"], name="fk_ai_sync",
+        ),
+        CheckConstraint("duration_ms >= 0", name="ai_duration"),
+        CheckConstraint("status IN ('running','success','invalid_output','blocked','timeout','failed')",
+                        name="ai_status"),
+        CheckConstraint("(status = 'running') = (finished_at IS NULL)", name="ai_finished"),
+        Index("ix_ai_attempts", "user_id", "account_id", "communication_id", "created_at"),
+        Index("ix_ai_sync", "user_id", "account_id", "sync_run_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    communication_id: Mapped[UUID]
+    sync_run_id: Mapped[UUID | None]
+    provider: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(100))
+    schema_version: Mapped[str] = mapped_column(String(32))
+    prompt_version: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(20))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    duration_ms: Mapped[int | None]
+    error_code: Mapped[str | None] = mapped_column(String(48))
+
+
+class Task(InboxRow, Base):
+    __tablename__ = "tasks"
+    __table_args__ = (
+        ForeignKeyConstraint(["user_id", "account_id"], ["connected_accounts.user_id", "connected_accounts.id"],
+                             ondelete="CASCADE", name="fk_task_account"),
+        CheckConstraint("version >= 1", name="task_version"),
+        CheckConstraint("kind IN ('task','event','deadline','opportunity')", name="task_kind"),
+        CheckConstraint("progress IN ('open','completed','dismissed')", name="task_progress"),
+        CheckConstraint("notice_state IN ('active','cancelled')", name="task_notice"),
+        CheckConstraint(
+            "(deadline_state = 'date_only' AND deadline_date IS NOT NULL AND deadline_at IS NULL) OR "
+            "(deadline_state = 'exact' AND deadline_date IS NULL AND deadline_at IS NOT NULL) OR "
+            "(deadline_state IN ('absent','unclear') AND deadline_date IS NULL AND deadline_at IS NULL)",
+            name="task_deadline",
+        ),
+        CheckConstraint("event_start_date IS NULL OR event_start_at IS NULL", name="task_start"),
+        CheckConstraint("event_end_date IS NULL OR event_end_at IS NULL", name="task_end"),
+        CheckConstraint(
+            "event_end_date IS NULL OR (event_start_date IS NOT NULL AND event_end_date >= event_start_date)",
+            name="task_event_dates",
+        ),
+        CheckConstraint(
+            "event_end_at IS NULL OR (event_start_at IS NOT NULL AND event_end_at >= event_start_at)",
+            name="task_event_times",
+        ),
+        document_shape("audience", "object"),
+        Index("uq_task_identity", "user_id", "account_id", "identity_key", unique=True,
+              postgresql_where=text("identity_key IS NOT NULL"), sqlite_where=text("identity_key IS NOT NULL")),
+        *(Index(f"ix_task_{column}", "user_id", "account_id", column,
+                postgresql_where=text(f"progress = 'open' AND notice_state = 'active' AND {column} IS NOT NULL"),
+                sqlite_where=text(f"progress = 'open' AND notice_state = 'active' AND {column} IS NOT NULL"))
+          for column in ("deadline_at", "deadline_date", "event_start_at", "event_start_date")),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    version: Mapped[int] = mapped_column(default=1)
+    kind: Mapped[str] = mapped_column(String(16))
+    title: Mapped[str] = mapped_column(String(500))
+    action: Mapped[str | None] = mapped_column(String(500))
+    identity_key: Mapped[str | None] = mapped_column(String(128))
+    progress: Mapped[str] = mapped_column(String(16), default="open")
+    notice_state: Mapped[str] = mapped_column(String(16), default="active")
+    review_reasons: Mapped[list[str]] = mapped_column(STRINGS, default=list)
+    protected_fields: Mapped[list[str]] = mapped_column(STRINGS, default=list)
+    audience: Mapped[dict] = mapped_column(DOCUMENT, default=dict)
+    tags: Mapped[list[str]] = mapped_column(STRINGS, default=list)
+    deadline_state: Mapped[str] = mapped_column(String(12))
+    deadline_date: Mapped[date | None]
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    event_start_date: Mapped[date | None]
+    event_start_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    event_end_date: Mapped[date | None]
+    event_end_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    source_zone: Mapped[str | None] = mapped_column(String(64))
+
+
+class Extraction(InboxRow, Base):
+    __tablename__ = "extractions"
+    __table_args__ = (
+        ForeignKeyConstraint(["user_id", "account_id", "ai_run_id"],
+                             ["ai_runs.user_id", "ai_runs.account_id", "ai_runs.id"],
+                             ondelete="CASCADE", name="fk_extraction_run"),
+        ForeignKeyConstraint(["user_id", "account_id", "task_id"],
+                             ["tasks.user_id", "tasks.account_id", "tasks.id"], name="fk_extraction_task"),
+        UniqueConstraint("user_id", "account_id", "ai_run_id", "ordinal", name="uq_run_candidate"),
+        UniqueConstraint("user_id", "account_id", "task_id", "id", name="uq_task_evidence"),
+        CheckConstraint("ordinal >= 0", name="candidate_ordinal"),
+        CheckConstraint(
+            "(disposition = 'linked' AND task_id IS NOT NULL) OR "
+            "(disposition IN ('pending','rejected') AND task_id IS NULL)", name="extraction_link",
+        ),
+        document_shape("facts", "object"),
+        document_shape("evidence", "array"),
+        Index("ix_pending_extractions", "user_id", "account_id", "created_at",
+              postgresql_where=text("disposition = 'pending'"), sqlite_where=text("disposition = 'pending'")),
+        Index("ix_evidence_expiry", "evidence_expires_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    ai_run_id: Mapped[UUID]
+    ordinal: Mapped[int]
+    task_id: Mapped[UUID | None]
+    disposition: Mapped[str] = mapped_column(String(12))
+    resolution_reason: Mapped[str | None] = mapped_column(String(64))
+    facts: Mapped[dict] = mapped_column(DOCUMENT)
+    evidence: Mapped[list[dict]] = mapped_column(DOCUMENT)
+    evidence_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class TaskRevision(InboxRow, Base):
+    __tablename__ = "task_revisions"
+    __table_args__ = (
+        ForeignKeyConstraint(["user_id", "account_id", "task_id"],
+                             ["tasks.user_id", "tasks.account_id", "tasks.id"],
+                             ondelete="CASCADE", name="fk_revision_task"),
+        ForeignKeyConstraint(["user_id", "account_id", "task_id", "extraction_id"],
+                             ["extractions.user_id", "extractions.account_id", "extractions.task_id", "extractions.id"],
+                             name="fk_revision_evidence"),
+        CheckConstraint("version >= 1", name="revision_version"),
+        CheckConstraint("actor IN ('student','system')", name="revision_actor"),
+        document_shape("changed_fields", "object"),
+    )
+
+    task_id: Mapped[UUID] = mapped_column(primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    extraction_id: Mapped[UUID | None]
+    actor: Mapped[str] = mapped_column(String(12))
+    change_type: Mapped[str] = mapped_column(String(32))
+    changed_fields: Mapped[dict] = mapped_column(DOCUMENT)
+    reason_code: Mapped[str] = mapped_column(String(64))

@@ -101,9 +101,77 @@ describe("connected accounts", () => {
     expect(await screen.findByRole("heading", { name: "Coding workshop" })).toBeVisible()
     expect(screen.getByText("Synthetic email")).toBeVisible()
     expect(screen.getByText("<img src=x>")).toBeVisible()
+    expect(screen.queryByText("Open in Gmail")).toBeNull()
     const authorize = fetch.mock.calls.find(([url]) => url.endsWith("/gmail/authorize"))
     expect(new Headers(authorize?.[1].headers).get("X-CSRF-Token")).toBe(session.csrf_token)
     expect(authorize?.[1].body).toBe("{}")
+  })
+
+  it("sends just the notice ID on demand and links the saved task after a retry", async () => {
+    let finish!: (response: Response) => void
+    const first = new Promise<Response>(resolve => { finish = resolve })
+    let calls = 0
+    const state = { provider: "groq", model: "test-model", tasks: [], pending: 0, rejected: 0 }
+    const fetch = open(route => {
+      if (route === "/accounts") return accounts({ ...account, is_demo: true })
+      if (route.endsWith("/communications")) return Response.json({ items: [{
+        id: "notice", subject: "Quiz", snippet: "Complete by Monday.", sender: "Office",
+        received_at: syncedAt, is_demo: true, extraction: { ...state, status: "ready" },
+      }] })
+      if (route === "/communications/notice/extract") {
+        if (++calls === 1) return first
+        return Response.json({ ...state, status: "success", tasks: [
+          { id: "task1", title: "Database quiz", action: "Complete", needs_review: true },
+        ] })
+      }
+      if (route === "/reviews/count") return Response.json({ total: 1 })
+    }, { mode: "demo" })
+    const user = userEvent.setup()
+    await user.click(await screen.findByText("View synthetic emails (20)"))
+    expect(await screen.findByText(/sends this synthetic subject and notice text to Groq/)).toBeVisible()
+    expect(calls).toBe(0)
+    await user.click(screen.getByRole("button", { name: /Extract task/ }))
+    expect(screen.getByRole("button", { name: /Extracting/ })).toBeDisabled()
+    const post = fetch.mock.calls.find(([url]) => url.endsWith("/notice/extract"))![1]
+    expect(post.method).toBe("POST")
+    expect(post.body).toBeUndefined()
+    expect(new Headers(post.headers).get("X-CSRF-Token")).toBe(session.csrf_token)
+    await act(async () => finish(Response.json({ ...state, status: "failed", error: "Groq timed out" })))
+    expect(await screen.findByText("Groq timed out")).toBeVisible()
+    await user.click(screen.getByRole("button", { name: /Retry extraction/ }))
+    expect(await screen.findByRole("link", { name: "Database quiz" })).toHaveAttribute("href", "/tasks/task1")
+    expect(screen.getByText(/· Needs review/)).toBeVisible()
+    expect(calls).toBe(2)
+  })
+
+  it("shows a previous empty result without invoking the provider", async () => {
+    open(route => {
+      if (route === "/accounts") return accounts({ ...account, is_demo: true })
+      if (route.endsWith("/communications")) return Response.json({ items: [{
+        id: "notice", subject: "Seminar", snippet: "", sender: "Office", received_at: syncedAt, is_demo: true,
+        extraction: { status: "success", provider: "mock", tasks: [], pending: 0, rejected: 0 },
+      }] })
+    }, { mode: "demo" })
+    await userEvent.click(await screen.findByText("View synthetic emails (20)"))
+    expect(await screen.findByText("No task found in this notice.")).toBeVisible()
+    expect(screen.getByText("Mock · Offline")).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Extract task/ })).toBeNull()
+  })
+
+  it("opens the owned Gmail source through the backend without following email text", async () => {
+    open(route => {
+      if (route === "/accounts") return accounts(account)
+      if (route.endsWith("/communications")) return Response.json({ items: [{
+        id: "source-1", subject: "https://untrusted.invalid", snippet: "", sender: "Office",
+        received_at: syncedAt, is_demo: false,
+      }] })
+    })
+    await userEvent.click(await screen.findByText("View imported emails (20)"))
+    const link = await screen.findByRole("link", { name: /Open in Gmail/ })
+    expect(screen.queryByRole("button", { name: /Extract task/ })).toBeNull()
+    expect(link.getAttribute("href")).toMatch(/\/api\/v1\/communications\/source-1\/gmail$/)
+    expect(link).toHaveAttribute("target", "_blank")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
   })
 
   it("shows queued sync progress and refreshes the history after the job finishes", async () => {

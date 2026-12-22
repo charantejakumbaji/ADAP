@@ -10,12 +10,13 @@ from time import monotonic
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from fastapi import Request, Response
-from sqlalchemy import delete, or_, select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
 from app.db.models import AuthIdentity, StudentProfile, User, UserPreference
+from app.services.mailbox_cleanup import expire_demo_users
 
 ACCESS_COOKIE = "adap_access"
 REFRESH_COOKIE = "adap_refresh"
@@ -82,7 +83,7 @@ def password_login(db: Session, email: str, password: str) -> User:
 
 def create_demo(db: Session, hours: int) -> User:
     now = datetime.now(UTC)
-    db.execute(delete(User).where(User.mode == "demo", User.demo_expires_at <= now))
+    expire_demo_users(db, now)
     user = User(mode="demo", demo_expires_at=now + timedelta(hours=hours))
     db.add(user)
     db.flush()

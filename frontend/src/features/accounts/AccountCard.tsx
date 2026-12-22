@@ -2,12 +2,14 @@ import { useEffect, useState } from "react"
 import { CircleAlert, CircleCheck, FlaskConical, Link2, LoaderCircle, Mail, RefreshCw, Trash2, Unlink2 } from "lucide-react"
 import { api, errorMessage, type AccountStatus, type ConnectedAccount, type ImportedEmail } from "@/api/client"
 import { ErrorNotice, Loading } from "@/components/Status"
+import { GmailSourceLink } from "@/components/GmailSourceLink"
 import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useAuth } from "@/features/session/AuthProvider"
 import { dateAndTimeInIndia, dateInIndia, StatusBadge, SyncHistory } from "./SyncHistory"
 import { syncPending } from "./useAccounts"
+import { NoticeExtraction } from "./NoticeExtraction"
 
 export type Removal = "disconnect" | "delete"
 
@@ -19,7 +21,7 @@ const accountStatus = {
   disconnected: { label: "Disconnected", icon: Unlink2, tone: "neutral" },
 } satisfies Record<AccountStatus, Parameters<typeof StatusBadge>[0]>
 
-function DemoMessages({ account }: { account: ConnectedAccount }) {
+function ImportedMessages({ account }: { account: ConnectedAccount }) {
   const { authenticated } = useAuth()
   const [expanded, setExpanded] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -32,30 +34,34 @@ function DemoMessages({ account }: { account: ConnectedAccount }) {
     authenticated(csrf => api.importedEmails(account.id, csrf)).then(
       response => {
         if (current) {
-          setMessages(response.items)
+          // Put the interactive examples first, preserving date order within each group.
+          setMessages(response.items.sort((a, b) => Number(!!b.extraction) - Number(!!a.extraction)))
           setFailure("")
         }
       },
       error => { if (current) setFailure(errorMessage(error)) },
     )
     return () => { current = false }
-  }, [account.id, account.last_synced_at, attempt, authenticated, expanded])
+  }, [account.id, account.status, account.last_synced_at, attempt, authenticated, expanded])
 
   return (
     <details className="mt-4 border-t pt-4" onToggle={event => setExpanded(event.currentTarget.open)}>
       <summary className="cursor-pointer text-control font-semibold text-accent-foreground">
-        View synthetic emails ({account.message_count})
+        View {account.is_demo ? "synthetic" : "imported"} emails ({account.message_count})
       </summary>
       {expanded && (
         <div className="mt-3">
           {failure ? (
             <ErrorNotice message={failure} retry={() => { setFailure(""); setAttempt(value => value + 1) }} />
           ) : !messages ? (
-            <Loading label="Loading synthetic emails…" />
+            <Loading label="Loading emails…" />
           ) : messages.length === 0 ? (
-            <p className="text-muted-foreground">No synthetic emails have been imported.</p>
+            <p className="text-muted-foreground">No emails have been imported.</p>
           ) : (
             <>
+              {!account.is_demo && <p className="text-control text-muted-foreground">
+                Choose the Google account for {account.email}. If Gmail cannot open a message, search that inbox by subject and date.
+              </p>}
               <ul className="divide-y">
                 {messages.map(message => (
                   <li key={message.id} className="py-3">
@@ -63,6 +69,18 @@ function DemoMessages({ account }: { account: ConnectedAccount }) {
                     <h4 className="text-control font-semibold">{message.subject || "No subject"}</h4>
                     <p className="text-caption text-muted-foreground">{message.sender} · {dateInIndia(message.received_at)}</p>
                     {message.snippet && <p className="mt-1 text-control text-muted-foreground">{message.snippet}</p>}
+                    {!account.is_demo && <GmailSourceLink source={message} />}
+                    {account.is_demo && message.is_demo && message.extraction && (
+                      <NoticeExtraction
+                        id={message.id}
+                        subject={message.subject}
+                        state={message.extraction}
+                        refresh={() => setAttempt(value => value + 1)}
+                        onResult={extraction => setMessages(items => items?.map(item =>
+                          item.id === message.id ? { ...item, extraction } : item
+                        ))}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -166,7 +184,7 @@ export function AccountCard({ account, title, busy, gmailEnabled, sync, reconnec
           </Alert>
         )}
 
-        {account.is_demo && account.message_count > 0 && <DemoMessages account={account} />}
+        {account.message_count > 0 && <ImportedMessages account={account} />}
         <div className="mt-5 flex flex-wrap gap-2 border-t pt-3">
           {status !== "disconnected" && (
             <Button type="button" variant="ghost" className="px-2" disabled={busy} onClick={() => remove("disconnect")}>

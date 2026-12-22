@@ -27,7 +27,7 @@ INTERNSHIP = DemoMessage(
 )
 
 MESSAGES = (
-    DemoMessage("Operating Systems assignment", "Submit the process scheduling worksheet by Friday at 8 pm IST.", attachments=("scheduling-worksheet.pdf",)),
+    DemoMessage("Operating Systems assignment", "Submit the process scheduling worksheet by 2027-01-08.", attachments=("scheduling-worksheet.pdf",)),
     DemoMessage("Mid-semester exam timetable", "The Networks exam is on 18 September from 10 am to noon in Room 204.", attachments=("timetable.pdf",)),
     INTERNSHIP,
     DemoMessage("48-hour campus hackathon", "Teams of two to four can register by 15 September at 6 pm IST.", links=("https://hackathon.demo-campus.invalid/register",)),
@@ -52,6 +52,9 @@ MESSAGES = (
     DemoMessage("Mini-project presentation", "Present your project in Lab 2 at 11 am IST. The schedule for individual teams will follow."),
     DemoMessage("Women in engineering lecture", "The invited lecture is on Wednesday at 3 pm IST in the main auditorium."),
     DemoMessage("Code practice contest", "Practice rounds open Monday. Participation is optional and open to every department.", links=("https://practice.demo-campus.invalid/contest",)),
+    DemoMessage("Monsoon Labs internship reminder", "Reminder about the Monsoon Labs software internship. Check the original application notice.",
+                "placements@demo-campus.invalid", "demo-internship"),
+    DemoMessage("Cloud computing assignment", "Submit the deployment worksheet by 18 March 2027."),
 )
 
 

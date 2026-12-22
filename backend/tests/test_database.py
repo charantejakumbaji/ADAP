@@ -1,4 +1,5 @@
 """Exercise the migration, connection policy and recovery with no external DB."""
+from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -12,6 +13,18 @@ from app.core.config import Settings
 from app.db.session import make_engine
 
 
+def test_postgresql_task_sql_offline():
+    output = StringIO()
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"), output_buffer=output)
+    command.upgrade(config, "0002_gmail_sync:0003_task_history", sql=True)
+    sql = output.getvalue()
+    assert sql.count("CREATE TABLE") == 4
+    assert "facts JSONB" in sql and "review_reasons TEXT[]" in sql
+    assert "jsonb_typeof(evidence)" in sql
+    assert sql.index("CREATE UNIQUE INDEX uq_account_owner_id") < sql.index("CREATE TABLE tasks")
+    assert "REFERENCES extractions (user_id, account_id, task_id, id)" in sql
+
+
 def test_migration_round_trip_and_metadata_agreement():
     settings = Settings(_env_file=None, testing=True, test_database_url="sqlite:///:memory:")
     engine = make_engine(settings)
@@ -22,7 +35,13 @@ def test_migration_round_trip_and_metadata_agreement():
         assert set(inspect(connection).get_table_names()) == {
             "users", "auth_identities", "student_profiles", "user_preferences", "alembic_version",
             "connected_accounts", "communications", "sync_runs",
+            "ai_runs", "tasks", "extractions", "task_revisions",
         }
+        command.check(config)
+        command.downgrade(config, "0002_gmail_sync")
+        assert "tasks" not in inspect(connection).get_table_names()
+        assert "communications" in inspect(connection).get_table_names()
+        command.upgrade(config, "head")
         command.check(config)
         command.downgrade(config, "0001_identity_profiles")
         assert "users" in inspect(connection).get_table_names()

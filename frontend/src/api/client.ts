@@ -59,6 +59,97 @@ export type ConnectedAccount = {
 }
 
 export type AccountList = { gmail_enabled: boolean; accounts: ConnectedAccount[] }
+export type SourceRef = {
+  id: string
+  is_demo: boolean
+  subject: string
+  received_at: string
+  reason: string | null
+  provider: string
+  model: string
+}
+
+export type DemoTask = {
+  id: string
+  account_id: string
+  version: number
+  title: string
+  kind: "task" | "event" | "opportunity" | "deadline"
+  category: "assignment" | "exam" | "internship" | "event" | "scholarship" | null
+  action: string | null
+  progress: "open" | "completed" | "dismissed"
+  notice_state: "active" | "cancelled"
+  deadline_state: "absent" | "unclear" | "date_only" | "exact"
+  deadline_date: string | null
+  deadline_at: string | null
+  created_at: string
+  eligibility_text: string | null
+  review_reasons: string[]
+  review_details: Record<string, string>
+  protected_fields: string[]
+  sources: SourceRef[]
+}
+
+export type TaskPage = {
+  items: DemoTask[]
+  inboxes: { id: string; email: string }[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export type TaskSource = Pick<SourceRef, "id" | "subject" | "received_at" | "is_demo"> & {
+  sender: string
+  expired: boolean
+  quotes: string[]
+}
+
+export type Deadline = { day: string; clock?: string }
+export type Correction = {
+  expected_version: number
+  title?: string
+  category?: NonNullable<DemoTask["category"]>
+  action?: string | null
+  eligibility?: string | null
+  deadline?: Deadline | null
+}
+export type Proposal = {
+  id: string
+  account_id: string
+  reason: string
+  source: TaskSource
+  targets: DemoTask[]
+  can_separate: boolean
+}
+export type Reviews = {
+  tasks: DemoTask[]
+  proposals: Proposal[]
+  total: number
+  inboxes: TaskPage["inboxes"]
+}
+export type Decision =
+  | { decision: "reject" | "separate" }
+  | { decision: "confirm"; task_id: string; expected_version: number; deadline?: Deadline }
+
+export type Revision = {
+  version: number
+  actor: "system" | "student"
+  change_type: string
+  reason_code: string
+  created_at: string
+  source_id: string | null
+  changed_fields: Record<string, { old: unknown; new: unknown }>
+}
+
+export type ExtractionState = {
+  status: "ready" | "running" | "success" | "failed" | "unavailable"
+  provider: string
+  model: string
+  tasks: { id: string; title: string; action: string | null; needs_review: boolean }[]
+  pending: number
+  rejected: number
+  error: string | null
+}
 
 export type ImportedEmail = {
   id: string
@@ -67,6 +158,7 @@ export type ImportedEmail = {
   received_at: string
   snippet: string
   is_demo: boolean
+  extraction?: ExtractionState | null
 }
 
 type Authorization = { authorization_url: string | null }
@@ -86,7 +178,7 @@ const base = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE"
-  body?: Credentials | ProfileFields | { account_id?: string }
+  body?: Credentials | ProfileFields | { account_id?: string } | Correction | Decision
   csrf?: string
 }
 
@@ -117,6 +209,7 @@ let refreshing: Promise<Session> | undefined
 export const api = {
   config: () => request<AuthConfig>("/auth/config"),
   googleUrl: base + "/auth/google/start",
+  gmailUrl: (id: string) => base + "/communications/" + encodeURIComponent(id) + "/gmail",
   signIn: (action: "login" | "register", body: Credentials) =>
     request<Session>("/auth/" + action, { method: "POST", body }),
   demo: () => request<Session>("/demo/sessions", { method: "POST" }),
@@ -131,6 +224,18 @@ export const api = {
   saveProfile: (body: ProfileFields, csrf: string, exists: boolean) =>
     request<Profile>("/me/profile", { method: exists ? "PATCH" : "POST", body, csrf }),
   accounts: (csrf: string) => request<AccountList>("/accounts", { csrf }),
+  demoTasks: (query: string, csrf: string) => request<TaskPage>(query ? "/tasks?" + query : "/tasks", { csrf }),
+  task: (id: string, csrf: string) => request<DemoTask>(`/tasks/${encodeURIComponent(id)}`, { csrf }),
+  correctTask: (id: string, body: Correction, csrf: string) =>
+    request<DemoTask>(`/tasks/${encodeURIComponent(id)}`, { method: "PATCH", body, csrf }),
+  reviews: (csrf: string) => request<Reviews>("/reviews", { csrf }),
+  reviewCount: (csrf: string) => request<{ total: number }>("/reviews/count", { csrf }),
+  resolve: (id: string, body: Decision, csrf: string) =>
+    request<{ task_id: string | null }>(`/extractions/${encodeURIComponent(id)}/resolve`, { method: "POST", body, csrf }),
+  revisions: (id: string, csrf: string) =>
+    request<{ items: Revision[] }>(`/tasks/${encodeURIComponent(id)}/revisions`, { csrf }),
+  taskSource: (id: string, taskId: string, csrf: string) =>
+    request<TaskSource>(`/communications/${encodeURIComponent(id)}?task_id=${encodeURIComponent(taskId)}`, { csrf }),
   authorizeGmail: (csrf: string, accountId?: string) =>
     request<Authorization>("/accounts/gmail/authorize", {
       method: "POST", body: accountId ? { account_id: accountId } : {}, csrf,
@@ -141,6 +246,8 @@ export const api = {
     request<DisconnectResult>(`/accounts/${encodeURIComponent(accountId)}/disconnect`, { method: "POST", csrf }),
   deleteAccount: (accountId: string, csrf: string) =>
     request<DisconnectResult>(`/accounts/${encodeURIComponent(accountId)}`, { method: "DELETE", csrf }),
+  extractTask: (id: string, csrf: string) =>
+    request<ExtractionState>(`/communications/${encodeURIComponent(id)}/extract`, { method: "POST", csrf }),
   importedEmails: (accountId: string, csrf: string) =>
     request<{ items: ImportedEmail[] }>(`/accounts/${encodeURIComponent(accountId)}/communications?limit=25&offset=0`, { csrf }),
 }

@@ -7,13 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.v1 import accounts, auth, profiles
+from app.api.v1 import accounts, auth, profiles, tasks
 from app.connectors import ConnectorRegistry, GmailConnector, MockGmailConnector
 from app.core.config import Settings
 from app.core.errors import ApiError, error_response, register_errors
 from app.db.session import get_db, make_engine
 from app.services.gmail_consent import GmailConsent
 from app.services.mailbox_keys import MailboxKeys
+from app.services.manual_extraction import DemoExtractor
 from app.services.sync_runner import LocalJobRunner, SyncService
 
 logger = logging.getLogger("adap")
@@ -54,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.gmail = gmail
     app.state.gmail_consent = GmailConsent()
     app.state.sync_service = sync_service
+    app.state.demo_extractor = DemoExtractor.configured(settings.testing)
     app.state.job_runner = runner
     register_errors(app)
 
@@ -91,4 +93,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router, prefix=PREFIX)
     app.include_router(profiles.router, prefix=PREFIX)
     app.include_router(accounts.router, prefix=PREFIX)
+    app.include_router(tasks.router, prefix=PREFIX)
     return app

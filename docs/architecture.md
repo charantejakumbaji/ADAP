@@ -1,6 +1,6 @@
 # ADAP AI · Architecture and eight-week plan
 
-**Milestone 2 status** — The app supports student accounts, profiles, Gmail consent, multiple connected inboxes, synthetic demo mail and background sync. The dashboard summarizes sync. AI extraction, task ranking and reminders are planned. [Run guide](../README.md) · [Implemented routes](api.md) · [Milestone 2 build summary](milestone-2-summary.md)
+**Stage 3.7.4** — The app supports student accounts, profiles, Gmail consent, multiple connected inboxes and background sync. Imported live messages can open in Gmail. Demo sync saves synthetic tasks. Students can compare evidence, correct tasks and resolve pending proposals. Live Gmail extraction, task ranking and reminders are planned. [Run guide](../README.md) · [Implemented routes](api.md) · [Milestone 3 walkthrough](milestone-3-preview.md)
 
 ## 1. Original repository inspection
 
@@ -121,7 +121,7 @@ ADAP AI/
 ├── frontend/
 │   ├── src/
 │   │   ├── api/              Typed FastAPI client
-│   │   ├── features/         Session, onboarding, dashboard, accounts and future task tools
+│   │   ├── features/         Session, onboarding, dashboard, accounts and demo tasks
 │   │   └── components/       Shared controls, evidence and demo banner
 │   ├── tests/
 │   ├── package.json
@@ -141,7 +141,11 @@ ADAP AI/
 
 ### Relationships
 
-The first three relationships are implemented in `0001_identity_profiles`. Revision `0002_gmail_sync` adds the next three relationships for connected accounts, sync runs and communications. Relationships from tasks onward are planned. A communication can have many extraction attempts. Each accepted candidate can support one task, and multiple messages can support the same task.
+The first three relationships are implemented in `0001_identity_profiles`. Revision `0002_gmail_sync` adds connected accounts, sync runs and communications. Revision `0003_task_history` adds AI runs, extractions, tasks and task revisions. The last four relationships in the diagram are planned. A communication can have many attempts. Each accepted candidate can support one task, and multiple messages can support the same task.
+
+Stage 3.6 uses the offline mock provider inside the existing demo sync transaction. It checks the imported message owner and inbox, records one attempt per recognized notice and uses a savepoint for all candidates from that attempt. The worker holds the inbox lock throughout this local work. [Persistence and retry examples](milestone-3-preview.md#stage-36--save-tasks-and-their-history)
+
+Stage 3.8 reserves four separate synthetic notices for explicit extraction. FastAPI verifies the session, demo inbox and exact approved subject and body. Under the inbox lock it reuses a success or claims a new AI run with a null sync ID. It commits before waiting for Groq, then locks again and checks ownership, expiry, inbox generation and message identity before saving. The same candidate validation and task history code handles both providers. Each server process permits ten manual Groq attempts per minute across demo users. A distributed deployment would need shared rate limiting. Live Gmail stays outside this flow.
 
 ```mermaid
 erDiagram
@@ -218,6 +222,12 @@ erDiagram
 
 The PKs for revisions, rules and results already start with the parent key. Add further indexes only after measuring queries. For the small review queue, a filtered scan of one student's tasks is sufficient.
 
+Stage 3.7 reads the signed-in demo student's tasks and loads linked notices for a whole page together. Filtering and pagination happen before joining the evidence, so two messages supporting a task still count as one result. The detail page requests history and selected source quotes independently. The history query keeps manual edits even when they have no extraction. Reading a task never triggers extraction or writes a revision.
+
+Stage 3.7.4 adds a review queue to demo sessions. The API finds possible matches in the same inbox using the original category, sender and thread. A match is only a suggestion. The server checks it again under the inbox lock when the student confirms. It checks the task version, updates the linked evidence and writes changed fields with their revision in one transaction. A confirmed duplicate can add evidence without changing a task. Rejecting a suggestion preserves the original task. Keeping it separate creates a task from that extraction with a student decision at version 1.
+
+The Gmail source redirect is separate from task processing. It resolves an owned communication to its validated Gmail message ID and sends the browser to Google to select a mailbox. Synthetic evidence stays within ADAP AI.
+
 ## 5. REST API
 
 Use `/api/v1` for the routes below. The API owns validation and authorization. All data routes require a session. The Google sign-in callback requires its one-time browser-bound flow and state. The Gmail callback also requires a signed-in student. Rows before **Planned routes** are implemented. [Current request fields, errors and cookie rules](api.md)
@@ -236,17 +246,20 @@ Use `/api/v1` for the routes below. The API owns validation and authorization. A
 | `POST /accounts/gmail/authorize` · `GET /accounts/gmail/callback` | Start live mailbox consent and handle the server-side code exchange. A demo start adds a synthetic mailbox without contacting Google. |
 | `POST /accounts/{id}/sync` · `GET /sync-runs/{id}` | Queue a manual import and poll for progress, counts, coverage and safe error codes. Repeated requests return the active run. |
 | `GET /accounts/{id}/communications` | List owned imports for a mailbox, with synthetic messages marked. |
+| `POST /communications/{id}/extract` | Extract one approved synthetic notice. The inbox GET includes availability and saved results. |
 | `POST /accounts/{id}/disconnect` · `DELETE /accounts/{id}` | Clear the selected mailbox's credentials and request Google revocation. Delete also purges imported data and run history. |
-| **Planned routes** | **The following endpoints are outside Milestone 2.** |
+| `GET /tasks` | Search, filter, sort and page through saved demo tasks. [Parameters and response](api.md#milestone-3-demo-task-preview) |
+| `GET /tasks/{id}` · `GET /tasks/{id}/revisions` | Read current facts, review reasons, linked sources and ordered history for a demo task. |
+| `GET /communications/{id}?task_id={task_id}` | Return linked demo source metadata and unexpired evidence for this task. |
+| `GET /communications/{id}/gmail` | Open an owned live import in Gmail through Google's mailbox chooser. |
+| `GET /reviews` · `GET /reviews/count` | List flagged active tasks and pending demo notices or return their count. |
+| `POST /extractions/{id}/resolve` | Confirm a proposed match, make a separate task or reject the candidate. Check target ownership and version before attaching. |
+| `PATCH /tasks/{id}` | Correct title, category, action, deadline and eligibility criteria on a versioned demo task. |
+| **Planned routes** | **The following endpoints remain planned.** |
 | `POST /demo/reset` | Replace only the active demo’s inbox with original fixtures. |
 | `GET /me/preferences` · `PATCH /me/preferences` | Manage display zone, reminders and optional provider-specific consent. |
-| `GET /communications/{id}` | Show permitted source metadata, review reason and unexpired evidence for this student. |
-| `GET /reviews` | List pending communications, unresolved extraction matches and flagged tasks with reasons and allowed resolutions. |
 | `POST /communications/{id}/retry` · `POST /communications/{id}/ignore` | Retry an available failed import with no accepted candidates or dismiss the failure. Redirect corrections of processed messages to task review. |
-| `POST /extractions/{id}/resolve` | Confirm a proposed match, make a separate task or reject the candidate. Check target ownership and version before attaching. |
-| `GET /tasks` | Filter by kind, progress, notice state, eligibility, review status and time window. Return reasons and computed urgency in each card. |
-| `GET /tasks/{id}` · `GET /tasks/{id}/revisions` | Return current facts, evidence, rule-by-rule outcomes, decision reasons and ordered change history. |
-| `PATCH /tasks/{id}` | Correct or confirm fields, amend conditions, complete, dismiss or reopen. Require the current version. Revalidate unresolved issues before clearing review. |
+| Extend `PATCH /tasks/{id}` | Complete, dismiss or reopen tasks. |
 | `POST /tasks/{id}/feedback` | Record structured feedback against the displayed revision. |
 | `GET /notifications` · `PATCH /notifications/{id}` | Fetch due in-app reminders or mark one read. |
 | `DELETE /me` | Delete the full ADAP account after explicit confirmation and recent authentication. |
@@ -270,6 +283,10 @@ Use Neon PostgreSQL and one Uvicorn process for the college build. The runner sa
 
 ### Provider contract
 
+Stage 3.2 implements `AIProvider.extract(CommunicationItem)` for a manual synthetic workshop check. `AI_PROVIDER=mock` uses `MockAIProvider` and `AI_PROVIDER=groq` uses `GroqProvider` with a server-side `GROQ_API_KEY`. The shared method checks the draft schema and quotes before returning a result. The FastAPI demo preview uses its deterministic fixture path. [Stage 3.2 walkthrough](milestone-3-preview.md#stage-32--switch-between-mock-and-groq)
+
+The table describes the planned app-wide provider options.
+
 | Configured provider | Behavior |
 |---|---|
 | `OllamaProvider` · `ollama` | Use an installed local model on loopback with a Pydantic-generated [JSON schema for structured output](https://docs.ollama.com/capabilities/structured-outputs). Validate the result again in the backend. |
@@ -277,7 +294,7 @@ Use Neon PostgreSQL and one Uvicorn process for the college build. The runner sa
 | `MockAIProvider` · `mock` | Return fixed JSON by synthetic fixture ID, including empty and deliberately invalid test cases. Never send requests or process real inboxes. |
 | `CustomModelProvider` · `custom` | Reserve the same interface. Report a clear unsupported-provider configuration error until implemented. |
 
-Select the provider at startup from configuration. Demo sessions always use the synthetic connector and mock provider. Every response follows the same validation and decision path. Fail explicitly on an invalid combination or unavailable model. Never fall back from local inference to an external service.
+When integrating providers into the app, select the provider at startup from configuration. Demo sessions always use the synthetic connector and mock provider. Every response follows the same validation and decision path. Fail explicitly on an invalid combination or unavailable model. Never fall back from local inference to an external service.
 
 ### Configuration by deployment
 
@@ -287,7 +304,8 @@ Select the provider at startup from configuration. Demo sessions always use the 
 | `DATABASE_URL`, `DATABASE_URL_DIRECT` | Pooled and direct Neon connections respectively. Each must include `sslmode=require`. Keep both server-side. |
 | `TEST_DATABASE_URL`, `FRONTEND_ORIGIN` | SQLite in memory for automated tests and an exact browser origin for the API. |
 | `DEMO_ENABLED`, `DEMO_TTL_HOURS` | Defaults are true and 24. Each demo gets a distinct temporary student. Expiry cleanup cascades to synthetic inboxes, communications and sync history. |
-| `AI_PROVIDER`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Default `mock`. For a real inbox choose `ollama`, use `http://127.0.0.1:11434` and set an installed model name. |
+| `AI_PROVIDER`, `GROQ_API_KEY` | The inbox button and synthetic CLI checks default to `mock`. Choose `groq` with a server key for hosted extraction. Restart FastAPI to reload settings. |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Planned local adapter settings for a loopback endpoint and installed model. |
 | `EXTERNAL_AI_URL`, `EXTERNAL_AI_MODEL`, `EXTERNAL_AI_KEY`, `ALLOW_EXTERNAL_GMAIL` | Only required for external inference. Keep Gmail transfer disabled by default. Require a reviewed provider identity matching the recorded consent. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Optional Google sign-in client. |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REDIRECT_URI` | Separate optional Gmail consent client. The local redirect is `http://localhost:8000/api/v1/accounts/gmail/callback`. |
