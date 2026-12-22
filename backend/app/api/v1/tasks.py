@@ -1,4 +1,4 @@
-"""Read stored demo tasks. Only the sync worker performs extraction."""
+"""Read and review stored tasks for the signed-in student."""
 
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
@@ -22,13 +22,7 @@ router = APIRouter(tags=["Tasks"])
 Timestamp = Annotated[datetime, AfterValidator(utc)]
 
 
-def demo_owner(user: Annotated[User, Depends(get_current_user)]) -> UUID:
-    if user.mode != "demo":
-        raise ApiError(403, "DEMO_ONLY", "Tasks are available in demo mode.")
-    return user.id
-
-
-Owner = Annotated[UUID, Depends(demo_owner)]
+Owner = Annotated[User, Depends(get_current_user)]
 
 
 class Inbox(BaseModel):
@@ -101,10 +95,10 @@ class History(BaseModel):
     items: list[Revision]
 
 
-def _tasks(owner: UUID):
+def _tasks(owner: User):
     # SQLAlchemy follows the composite foreign keys, including owner and inbox.
     return select(Task).join(ConnectedAccount).where(
-        Task.user_id == owner, ConnectedAccount.is_demo.is_(True),
+        Task.user_id == owner.id, ConnectedAccount.is_demo.is_(owner.mode == "demo"),
     )
 
 
@@ -113,25 +107,25 @@ def _needs_review(db: Database):
     return (Task.notice_state == "active") & (length(Task.review_reasons) > 0)
 
 
-def _owned_task(db: Database, owner: UUID, task_id: UUID) -> Task:
+def _owned_task(db: Database, owner: User, task_id: UUID) -> Task:
     matches = db.scalars(_tasks(owner).where(Task.id == task_id).limit(2)).all()
     if len(matches) != 1:
         raise ApiError(404, "TASK_UNAVAILABLE", "Task unavailable.")
     return matches[0]
 
 
-def _linked_sources(owner: UUID):
+def _linked_sources(owner: User):
     return select(
         Extraction.account_id, Extraction.task_id, Extraction.resolution_reason,
         Extraction.facts, AIRun.provider, AIRun.model,
         Communication.id, Communication.subject, Communication.received_at, Communication.is_demo,
     ).select_from(Extraction).join(AIRun).join(Communication).where(
-        Extraction.user_id == owner, Extraction.disposition == "linked",
-        Communication.is_demo.is_(True),
+        Extraction.user_id == owner.id, Extraction.disposition == "linked",
+        Communication.is_demo.is_(owner.mode == "demo"),
     )
 
 
-def _views(db: Database, owner: UUID, tasks) -> list[TaskView]:
+def _views(db: Database, owner: User, tasks) -> list[TaskView]:
     # Fetch the page's sources together so duplicate evidence never duplicates a task.
     views = {}
     for task in tasks:
@@ -158,7 +152,7 @@ def _views(db: Database, owner: UUID, tasks) -> list[TaskView]:
 
 
 @router.get("/tasks")
-def list_demo_tasks(
+def list_tasks(
     owner: Owner, db: Database, q: Annotated[str, Query(max_length=100)] = "",
     category: Category | None = None, account_id: UUID | None = None,
     progress: Literal["open", "completed", "dismissed"] | None = None,
@@ -196,7 +190,7 @@ def list_demo_tasks(
                                Task.deadline_at.asc().nulls_last())
     page = query.order_by(Task.created_at.desc(), Task.id, Task.account_id).limit(limit).offset(offset)
     inboxes = db.execute(select(ConnectedAccount.id, ConnectedAccount.display_email).where(
-        ConnectedAccount.user_id == owner, ConnectedAccount.is_demo.is_(True),
+        ConnectedAccount.user_id == owner.id, ConnectedAccount.is_demo.is_(owner.mode == "demo"),
     ).order_by(ConnectedAccount.display_email))
     return TaskPage(
         items=_views(db, owner, db.scalars(page)), total=total, limit=limit, offset=offset,
@@ -215,7 +209,7 @@ def task_history(task_id: UUID, owner: Owner, db: Database) -> History:
     # Manual corrections have no extraction. An inner join would hide those revisions.
     rows = db.execute(select(TaskRevision, AIRun.communication_id).select_from(TaskRevision)
                       .outerjoin(Extraction).outerjoin(AIRun).where(
-                          TaskRevision.user_id == owner, TaskRevision.account_id == task.account_id,
+                          TaskRevision.user_id == owner.id, TaskRevision.account_id == task.account_id,
                           TaskRevision.task_id == task.id,
                       ).order_by(TaskRevision.version.desc()))
     return History(items=[Revision(
@@ -274,20 +268,20 @@ class Reviews(BaseModel):
 @router.get("/reviews/count")
 def review_count(owner: Owner, db: Database) -> dict[str, int]:
     flagged = _tasks(owner).where(_needs_review(db)).with_only_columns(func.count(Task.id)).scalar_subquery()
-    proposals = pending_notices(owner).with_only_columns(func.count(Extraction.id)).scalar_subquery()
+    proposals = pending_notices(owner.id, owner.mode == "demo").with_only_columns(func.count(Extraction.id)).scalar_subquery()
     return {"total": db.scalar(select(flagged + proposals))}
 
 
 @router.get("/reviews")
 def reviews(owner: Owner, db: Database) -> Reviews:
-    # The demo is bounded to three synthetic inboxes. Fetch task sources once per queue.
+    is_demo = owner.mode == "demo"
     active = db.scalars(_tasks(owner).where(Task.notice_state == "active").order_by(Task.created_at, Task.id))
     views = _views(db, owner, active)
     by_id = {(task.account_id, task.id): task for task in views}
     tasks = [task for task in views if task.review_reasons]
-    originals = db.execute(original_notices(owner)).all()
+    originals = db.execute(original_notices(owner.id, is_demo)).all()
     proposals = []
-    pending = pending_notices(owner).add_columns(
+    pending = pending_notices(owner.id, is_demo).add_columns(
         Communication.id, Communication.subject, Communication.sender, Communication.received_at, Communication.is_demo,
         Communication.body_excerpt, Extraction.evidence, Extraction.evidence_expires_at,
     ).order_by(Communication.received_at, Extraction.id)
@@ -301,17 +295,17 @@ def reviews(owner: Owner, db: Database) -> Reviews:
             can_separate=bool(notice.facts.get("title") and notice.facts.get("category")),
         ))
     inboxes = db.execute(select(ConnectedAccount.id, ConnectedAccount.display_email).where(
-        ConnectedAccount.user_id == owner, ConnectedAccount.is_demo.is_(True),
+        ConnectedAccount.user_id == owner.id, ConnectedAccount.is_demo.is_(is_demo),
     ).order_by(ConnectedAccount.display_email))
     return Reviews(tasks=tasks, proposals=proposals, total=len(tasks) + len(proposals),
                    inboxes=[Inbox(id=key, email=email) for key, email in inboxes])
 
 
-def _lock_inbox(db: Database, owner: UUID, account_id: UUID) -> None:
+def _lock_inbox(db: Database, owner: User, account_id: UUID) -> None:
     # Match the sync and deletion lock order before mutating any task or extraction.
     inbox = db.scalar(select(ConnectedAccount.id).where(
-        ConnectedAccount.id == account_id, ConnectedAccount.user_id == owner,
-        ConnectedAccount.is_demo.is_(True),
+        ConnectedAccount.id == account_id, ConnectedAccount.user_id == owner.id,
+        ConnectedAccount.is_demo.is_(owner.mode == "demo"),
     ).with_for_update())
     if not inbox:
         raise ApiError(404, "INBOX_UNAVAILABLE", "Inbox unavailable.")
@@ -332,14 +326,15 @@ def edit_task(task_id: UUID, data: Correction, owner: Owner, db: Database) -> Ta
 
 @router.post("/extractions/{extraction_id}/resolve")
 def decide(extraction_id: UUID, data: Decision, owner: Owner, db: Database) -> dict[str, UUID | None]:
+    is_demo = owner.mode == "demo"
     accounts = db.scalars(select(Extraction.account_id).join(AIRun).join(Communication).where(
-        Extraction.id == extraction_id, Extraction.user_id == owner, Communication.is_demo.is_(True),
+        Extraction.id == extraction_id, Extraction.user_id == owner.id, Communication.is_demo.is_(is_demo),
     ).limit(2)).all()
     if len(accounts) != 1:
         raise ApiError(404, "NOTICE_UNAVAILABLE", "Notice unavailable.")
     _lock_inbox(db, owner, accounts[0])
     try:
-        task = resolve_notice(db, owner, accounts[0], extraction_id, data)
+        task = resolve_notice(db, owner.id, is_demo, accounts[0], extraction_id, data)
     except (ValueError, LookupError) as error:
         raise ApiError(409, "TASK_CHANGED", "Task changed. Refresh the queue and compare again.") from error
     db.commit()

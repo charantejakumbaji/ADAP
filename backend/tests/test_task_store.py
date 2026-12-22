@@ -229,7 +229,7 @@ def test_evidence_is_scoped_expires_and_follows_account_deletion(client, client_
     urls = [path, f"tasks/{task['id']}", f"tasks/{task['id']}/revisions"]
     assert all(other.get(url).status_code == 401 for url in urls)
     assert other.post("auth/register", json=credentials).status_code == 201
-    assert all(other.get(url).status_code == 403 for url in urls)
+    assert all(other.get(url).status_code == 404 for url in urls)
     stranger = client_factory(app=client.app)
     inbox(stranger)
     assert all(stranger.get(url).status_code == 404 for url in urls)

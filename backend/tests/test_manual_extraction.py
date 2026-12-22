@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.ai.config import AISettings
 from app.ai.samples import MANUAL_NOTICES
 from app.db.models import AIRun, Communication, Task
-from app.services.manual_extraction import DemoExtractor
+from app.services.manual_extraction import ManualExtractor
 
 ASSIGNMENT = "Cloud computing assignment"
 
@@ -37,7 +37,7 @@ def endpoint(message):
 
 def groq(client, handler, key="test-key"):
     settings = AISettings(_env_file=None, ai_provider="groq", groq_api_key=key)
-    client.app.state.demo_extractor = DemoExtractor(settings, httpx.MockTransport(handler))
+    client.app.state.manual_extractor = ManualExtractor(settings, httpx.MockTransport(handler))
 
 
 def reply(quote=MANUAL_NOTICES[ASSIGNMENT]):
@@ -102,7 +102,7 @@ def test_only_exact_owned_demo_notices(client, inbox, client_factory, credential
     assert other.post(path).status_code == 404
     real = client_factory(app=client.app)
     real.headers["X-CSRF-Token"] = real.post("auth/register", json=credentials).json()["csrf_token"]
-    assert real.post(path).status_code == 403
+    assert real.post(path).status_code == 404
     with client.app.state.session_factory.begin() as db:
         db.scalar(select(Communication).where(Communication.id == UUID(row["id"]))).body_excerpt = "Changed"
     assert notices(client, inbox)[ASSIGNMENT]["extraction"] is None

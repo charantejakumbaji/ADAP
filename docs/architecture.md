@@ -1,6 +1,6 @@
 # ADAP AI · Architecture and eight-week plan
 
-**Stage 3.7.4** — The app supports student accounts, profiles, Gmail consent, multiple connected inboxes and background sync. Imported live messages can open in Gmail. Demo sync saves synthetic tasks. Students can compare evidence, correct tasks and resolve pending proposals. Live Gmail extraction, task ranking and reminders are planned. [Run guide](../README.md) · [Implemented routes](api.md) · [Milestone 3 walkthrough](milestone-3-preview.md)
+**Stage 3.9** — The app supports student accounts, profiles, Gmail consent, multiple connected inboxes and background sync. Demo sync saves synthetic tasks. Regular students can extract one selected Gmail message with local Ollama. Students can compare evidence, correct tasks and resolve pending proposals. Task ranking and reminders are planned. [Run guide](../README.md) · [Implemented routes](api.md) · [Milestone 3 walkthrough](milestone-3-preview.md)
 
 ## 1. Original repository inspection
 
@@ -145,7 +145,9 @@ The first three relationships are implemented in `0001_identity_profiles`. Revis
 
 Stage 3.6 uses the offline mock provider inside the existing demo sync transaction. It checks the imported message owner and inbox, records one attempt per recognized notice and uses a savepoint for all candidates from that attempt. The worker holds the inbox lock throughout this local work. [Persistence and retry examples](milestone-3-preview.md#stage-36--save-tasks-and-their-history)
 
-Stage 3.8 reserves four separate synthetic notices for explicit extraction. FastAPI verifies the session, demo inbox and exact approved subject and body. Under the inbox lock it reuses a success or claims a new AI run with a null sync ID. It commits before waiting for Groq, then locks again and checks ownership, expiry, inbox generation and message identity before saving. The same candidate validation and task history code handles both providers. Each server process permits ten manual Groq attempts per minute across demo users. A distributed deployment would need shared rate limiting. Live Gmail stays outside this flow.
+Stage 3.8 reserves four separate synthetic notices for explicit extraction. FastAPI verifies the session, demo inbox and exact approved subject and body. Under the inbox lock it reuses a saved result or claims a new AI run with a null sync ID. It commits before waiting for inference, then locks again and checks ownership, expiry, inbox generation and message identity before saving. Each process permits ten manual Groq attempts per minute across demo users.
+
+Stage 3.9 reuses that flow for owned Gmail messages with a text excerpt. The dedicated live setting selects Ollama at `127.0.0.1:11434`, with redirects and proxy settings disabled. Ollama checks the installed `qwen3:4b` model metadata before it receives the notice. Run Ollama with its cloud features disabled. Only the selected subject and up to 2,000 characters of the saved excerpt are used as message data. Each process runs one interactive Gmail extraction at a time. A distributed deployment would need shared capacity control. Unverified drafts can create a source-only review item without saving model text.
 
 ```mermaid
 erDiagram
@@ -285,7 +287,7 @@ Use Neon PostgreSQL and one Uvicorn process for the college build. The runner sa
 
 Stage 3.2 implements `AIProvider.extract(CommunicationItem)` for a manual synthetic workshop check. `AI_PROVIDER=mock` uses `MockAIProvider` and `AI_PROVIDER=groq` uses `GroqProvider` with a server-side `GROQ_API_KEY`. The shared method checks the draft schema and quotes before returning a result. The FastAPI demo preview uses its deterministic fixture path. [Stage 3.2 walkthrough](milestone-3-preview.md#stage-32--switch-between-mock-and-groq)
 
-The table describes the planned app-wide provider options.
+The table describes the local provider and the planned app-wide options.
 
 | Configured provider | Behavior |
 |---|---|
@@ -294,7 +296,7 @@ The table describes the planned app-wide provider options.
 | `MockAIProvider` · `mock` | Return fixed JSON by synthetic fixture ID, including empty and deliberately invalid test cases. Never send requests or process real inboxes. |
 | `CustomModelProvider` · `custom` | Reserve the same interface. Report a clear unsupported-provider configuration error until implemented. |
 
-When integrating providers into the app, select the provider at startup from configuration. Demo sessions always use the synthetic connector and mock provider. Every response follows the same validation and decision path. Fail explicitly on an invalid combination or unavailable model. Never fall back from local inference to an external service.
+Demo sync uses the synthetic connector and Mock. Manual demo extraction uses Mock or Groq from configuration. Manual Gmail extraction uses the separate local Ollama setting. All candidates use the same schema and evidence checks. Fail explicitly on an invalid combination or unavailable model. Local inference has no external fallback.
 
 ### Configuration by deployment
 
@@ -305,7 +307,7 @@ When integrating providers into the app, select the provider at startup from con
 | `TEST_DATABASE_URL`, `FRONTEND_ORIGIN` | SQLite in memory for automated tests and an exact browser origin for the API. |
 | `DEMO_ENABLED`, `DEMO_TTL_HOURS` | Defaults are true and 24. Each demo gets a distinct temporary student. Expiry cleanup cascades to synthetic inboxes, communications and sync history. |
 | `AI_PROVIDER`, `GROQ_API_KEY` | The inbox button and synthetic CLI checks default to `mock`. Choose `groq` with a server key for hosted extraction. Restart FastAPI to reload settings. |
-| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Planned local adapter settings for a loopback endpoint and installed model. |
+| `GMAIL_LOCAL_EXTRACTION_ENABLED` | Defaults to false. Enables selected Gmail notices for the local Ollama server and the installed `qwen3:4b` model. |
 | `EXTERNAL_AI_URL`, `EXTERNAL_AI_MODEL`, `EXTERNAL_AI_KEY`, `ALLOW_EXTERNAL_GMAIL` | Only required for external inference. Keep Gmail transfer disabled by default. Require a reviewed provider identity matching the recorded consent. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Optional Google sign-in client. |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REDIRECT_URI` | Separate optional Gmail consent client. The local redirect is `http://localhost:8000/api/v1/accounts/gmail/callback`. |

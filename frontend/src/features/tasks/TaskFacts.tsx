@@ -56,10 +56,10 @@ export function TaskFacts({ task }: { task: DemoTask }) {
           <dd className="inline">Not evaluated · {task.eligibility_text ? "Notice criteria — " + task.eligibility_text : "No verified criteria saved"}</dd>
         </div>
         <div><dt className="inline font-semibold text-foreground">Priority</dt>{" "}
-          <dd className="inline">Unranked · {task.notice_state === "cancelled" ? "Notice cancelled" : unclear ? "Date unclear" : "Ranking is off in this demo"}</dd>
+          <dd className="inline">Unranked · {task.notice_state === "cancelled" ? "Notice cancelled" : unclear ? "Date unclear" : "Ranking is not available yet"}</dd>
         </div>
         <div><dt className="inline font-semibold text-foreground">Extraction confidence</dt>{" "}
-          <dd className="inline">Unavailable · The demo saves field checks without a score</dd>
+          <dd className="inline">Unavailable · Check the verified quotes and review flags</dd>
         </div>
       </dl>
     </>

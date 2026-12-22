@@ -334,9 +334,7 @@ def read_communications(
     messages = db.scalars(select(Communication).where(
         Communication.account_id == account_id, Communication.user_id == user.id,
     ).order_by(Communication.received_at.desc(), Communication.id.desc()).limit(limit).offset(offset)).all()
-    states = {}
-    if user.mode == "demo" and account.is_demo:
-        states = request.app.state.demo_extractor.states(db, account, messages)
+    states = request.app.state.manual_extractor.states(db, account, messages)
     items = [MessageView.model_validate(message) for message in messages]
     for item in items:
         item.extraction = states.get(item.id)
@@ -345,9 +343,7 @@ def read_communications(
 
 @router.post("/communications/{communication_id}/extract")
 def extract_notice(communication_id: UUID, request: Request, user: Student, db: Database) -> ExtractionState:
-    if user.mode != "demo":
-        raise ApiError(403, "DEMO_ONLY", "Extraction is available only for synthetic demo notices.")
-    return request.app.state.demo_extractor.extract(db, user.id, communication_id)
+    return request.app.state.manual_extractor.extract(db, user.id, communication_id)
 
 
 def _remove(request: Request, account: ConnectedAccount, db: Database, *, purge: bool) -> DisconnectView:

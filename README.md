@@ -35,7 +35,16 @@ Open [ADAP AI](http://localhost:5173). Use `localhost` in the browser for both s
 5. In **Connected accounts → View synthetic emails**, click **Extract task** under **Cloud computing assignment**. Follow the saved title to see its evidence and version 1. Four examples support this action. Try **Database Systems quiz** for an unclear deadline.
 6. **Disconnect** stops sync and keeps the records. **Delete imported data** removes the selected inbox, its messages, tasks and revision history.
 
-The inbox button defaults to offline Mock. For hosted extraction, set `AI_PROVIDER=groq` and `GROQ_API_KEY` in `backend/.env`, then restart FastAPI. Check the provider beside the button before clicking. Only the selected approved synthetic subject and notice text go to Groq as notice data. Sync stays offline for demos. Live Gmail has no extraction button. Successful results are reused even if you switch providers. Try an unused example or another demo inbox to compare. [Stage 3.8 walkthrough](docs/milestone-3-preview.md#stage-38--extract-one-synthetic-notice)
+The demo inbox button defaults to offline Mock. For hosted extraction, set `AI_PROVIDER=groq` and `GROQ_API_KEY` in `backend/.env`, then restart FastAPI. Check the provider beside the button before clicking. Groq accepts only the approved synthetic notices. Sync stays offline for demos. Successful results are reused even if you switch providers. Try an unused example or another demo inbox to compare. [Stage 3.8 walkthrough](docs/milestone-3-preview.md#stage-38--extract-one-synthetic-notice)
+
+### Extract one Gmail notice locally
+
+1. Run Ollama on the same computer as FastAPI. Set the Ollama process to local-only mode with `OLLAMA_NO_CLOUD=1`. Install the model with `ollama pull qwen3:4b` if `ollama list` does not already show it. [Ollama local-only setup](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
+2. In the ignored `backend/.env`, set `GMAIL_LOCAL_EXTRACTION_ENABLED=true` and restart FastAPI. The existing `AI_PROVIDER` setting still controls demo extraction.
+3. Sign in normally, open **Connected accounts**, sync a Gmail test inbox and expand **View imported emails**. Click **Extract task** on one synthetic notice you sent to that inbox. The first model load can take several minutes.
+4. Open the saved title or **Tasks**. Uncertain fields appear in **Review**, with the verified quote and an **Open in Gmail** link. Repeated clicks reuse saved results. To retry an unavailable Ollama request, start Ollama and select **Retry extraction**.
+
+Ollama receives the subject and up to 2,000 characters of the saved excerpt. Only a student's explicit click starts inference. [Gmail extraction walkthrough](docs/milestone-3-preview.md#stage-39--extract-one-gmail-notice-locally)
 
 To try a regular account, register with an email and a 12–128 character password. Enter college, department and year of study, then save. Leave unknown CGPA and backlog values blank. Configure Gmail below to connect a real inbox.
 

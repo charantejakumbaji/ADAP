@@ -44,11 +44,11 @@ def test_synthetic_answer_key(title, category, deadline, reasons):
         assert legacy.review_reasons == ("date_unclear",)
 
 
-def test_tasks_require_a_demo_session_and_follow_owned_imports(client, client_factory, credentials):
+def test_tasks_require_sign_in_and_follow_owned_demo_imports(client, client_factory, credentials):
     assert client.get("tasks").status_code == 401
     real = client_factory(app=client.app)
     assert real.post("auth/register", json=credentials).status_code == 201
-    assert real.get("tasks").status_code == 403
+    assert real.get("tasks").json()["items"] == []
 
     demo = client.post("demo/sessions").json()
     client.headers["X-CSRF-Token"] = demo["csrf_token"]

@@ -174,6 +174,49 @@ describe("connected accounts", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer")
   })
 
+  it("extracts selected Gmail mail locally and opens Tasks and Review in a regular session", async () => {
+    const state = { provider: "ollama", model: "qwen3:4b", tasks: [], pending: 0, rejected: 0 }
+    const source = { id: "notice", subject: "Database quiz", received_at: syncedAt, is_demo: false,
+      provider: state.provider, model: state.model, reason: "CREATED" }
+    const task = {
+      id: "quiz", title: "Database quiz", action: "Complete", account_id: account.id, version: 1,
+      kind: "event", category: "exam", progress: "open", notice_state: "active",
+      deadline_at: null, deadline_date: null, deadline_state: "unclear", eligibility_text: null,
+      review_reasons: ["deadline"], review_details: { deadline: "Confirm the date and year." },
+      protected_fields: [], sources: [source],
+    }
+    const inboxes = [{ id: account.id, email: account.email }]
+    const fetch = open((route, init) => {
+      if (route === "/accounts") return accounts(account)
+      if (route.endsWith("/communications")) return Response.json({ items: [{
+        ...source, sender: "College office", snippet: "Complete by Monday.",
+        extraction: { ...state, status: "ready" },
+      }] })
+      if (route === "/communications/notice/extract" && init.method === "POST") {
+        return Response.json({ ...state, status: "success", tasks: [
+          { id: task.id, title: task.title, action: task.action, needs_review: true },
+        ] })
+      }
+      if (route === "/reviews/count") return Response.json({ total: 1 })
+      if (route === "/reviews") return Response.json({ tasks: [task], proposals: [], inboxes, total: 1 })
+      if (route === "/tasks") return Response.json({ items: [task], inboxes, total: 1, offset: 0, limit: 10 })
+      return undefined
+    })
+    const user = userEvent.setup()
+    await user.click(await screen.findByText("View imported emails (20)"))
+    expect(await screen.findByText("Local Ollama · qwen3:4b")).toBeVisible()
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/extract"))).toBe(false)
+    await user.click(screen.getByRole("button", { name: /Extract task/ }))
+    expect(await screen.findByRole("link", { name: task.title })).toHaveAttribute("href", "/tasks/quiz")
+    await user.click(screen.getByRole("link", { name: "Open review queue" }))
+    expect(await screen.findByText(/Tasks needing review/)).toBeVisible()
+    expect(screen.getByText(account.email + " · Gmail")).toBeVisible()
+    await user.click(screen.getAllByRole("link", { name: "Tasks" })[0])
+    expect(await screen.findByText(/Confirm the date and year/)).toBeVisible()
+    expect(screen.getByRole("link", { name: /Open in Gmail/ })).toHaveAttribute("href",
+      expect.stringMatching(/\/api\/v1\/communications\/notice\/gmail$/))
+  })
+
   it("shows queued sync progress and refreshes the history after the job finishes", async () => {
     const queued: SyncRun = {
       ...run, status: "queued", started_at: null, finished_at: null, seen_count: 0, imported_count: 0,

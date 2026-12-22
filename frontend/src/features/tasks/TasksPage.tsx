@@ -7,6 +7,7 @@ import { GmailSourceLink } from "@/components/GmailSourceLink"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/features/session/AuthProvider"
 import { formatDate, TaskFacts, TaskStatus } from "./TaskFacts"
 import { useTaskRead } from "./useTaskRead"
 
@@ -33,10 +34,12 @@ const categories = ["assignment", "exam", "internship", "event", "scholarship"]
 const progress = ["open", "completed", "dismissed"]
 const options = (values: string[]) => values.map(value => [value, value[0].toUpperCase() + value.slice(1)])
 
-export function DemoTasksPage() {
+export function TasksPage() {
+  const { session } = useAuth()
+  const demo = session?.mode === "demo"
   const [params, setParams] = useSearchParams()
   const query = params.toString()
-  const load = useCallback((csrf: string) => api.demoTasks(query, csrf), [query])
+  const load = useCallback((csrf: string) => api.savedTasks(query, csrf), [query])
   const { data, error, retry } = useTaskRead(load)
   const [inboxes, setInboxes] = useState<TaskPage["inboxes"]>([])
   useEffect(() => { if (data) setInboxes(data.inboxes) }, [data])
@@ -66,7 +69,9 @@ export function DemoTasksPage() {
   return (
     <>
       <h1>Tasks</h1>
-      <p className="mt-1.5 mb-6 text-muted-foreground">Saved from your synthetic inboxes. Open a task to check its source and history.</p>
+      <p className="mt-1.5 mb-6 text-muted-foreground">
+        Saved from your {demo ? "synthetic" : "Gmail"} inboxes. Open a task to check its source and history.
+      </p>
       <Card className="mb-5">
         <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={event => {
           event.preventDefault()
@@ -92,10 +97,11 @@ export function DemoTasksPage() {
         : !data ? <Loading label="Loading saved tasks…" />
         : !data.items.length ? (
           <Card>
-            <h2>{filtered ? "No matches" : "No demo tasks yet"}</h2>
+            <h2>{filtered ? "No matches" : demo ? "No demo tasks yet" : "No saved tasks yet"}</h2>
             {filtered ? <Button variant="link" onClick={() => setParams({})}>Show all tasks</Button> : (
               <>
-                <p className="mt-2">Add a demo inbox or select Sync now on an existing one.</p>
+                <p className="mt-2">{demo ? "Add a demo inbox or select Sync now on an existing one."
+                  : "Open Connected accounts, expand an imported inbox and choose Extract task on a notice."}</p>
                 <Button asChild className="mt-4"><Link to="/accounts">Open connected accounts</Link></Button>
               </>
             )}

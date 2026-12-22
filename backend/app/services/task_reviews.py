@@ -1,4 +1,4 @@
-"""Human decisions for saved, synthetic notices. No model calls or external actions."""
+"""Apply student decisions to saved notices."""
 
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Literal
@@ -112,20 +112,20 @@ def correct_task(db: Session, task: Task, data: Correction) -> Task:
     return record_revision(db, task, values, protected)
 
 
-def pending_notices(owner: UUID):
+def pending_notices(owner: UUID, is_demo: bool):
     return select(Extraction, Communication).select_from(Extraction).join(AIRun).join(Communication).where(
         Extraction.user_id == owner, Extraction.disposition == "pending",
-        Communication.is_demo.is_(True),
+        Communication.is_demo.is_(is_demo),
     )
 
 
-def original_notices(owner: UUID):
+def original_notices(owner: UUID, is_demo: bool):
     """Fetch original matching data in one query even when several changes are pending."""
     return (select(Task, Communication.thread_id, Communication.sender,
                    Extraction.facts["category"].as_string().label("category"))
             .select_from(Extraction).join(Task).join_from(Extraction, AIRun).join(Communication)
             .where(Extraction.user_id == owner, Extraction.disposition == "linked",
-                   Extraction.resolution_reason == "CREATED", Communication.is_demo.is_(True),
+                   Extraction.resolution_reason == "CREATED", Communication.is_demo.is_(is_demo),
                    Task.notice_state == "active").order_by(Task.id))
 
 
@@ -150,8 +150,8 @@ def is_later(new: date | datetime, old: date | datetime) -> bool:
     return (new.date() if isinstance(new, datetime) else new) > old
 
 
-def resolve_notice(db: Session, owner: UUID, account_id: UUID, extraction_id: UUID, data: Decision):
-    row = db.execute(pending_notices(owner).where(
+def resolve_notice(db: Session, owner: UUID, is_demo: bool, account_id: UUID, extraction_id: UUID, data: Decision):
+    row = db.execute(pending_notices(owner, is_demo).where(
         Extraction.id == extraction_id, Extraction.account_id == account_id,
     ).with_for_update(of=Extraction).execution_options(populate_existing=True)).one_or_none()
     if not row:
@@ -167,7 +167,9 @@ def resolve_notice(db: Session, owner: UUID, account_id: UUID, extraction_id: UU
             raise ApiError(422, "MISSING_FACTS", "This notice needs a title and category.")
         return create_from_extraction(db, notice)
 
-    originals = db.execute(original_notices(owner).where(Task.id == data.task_id, Task.account_id == account_id))
+    originals = db.execute(original_notices(owner, is_demo).where(
+        Task.id == data.task_id, Task.account_id == account_id,
+    ))
     if not possible_targets(originals, notice, message):
         raise ApiError(409, "MATCH_UNAVAILABLE", "This match is unavailable. Refresh the queue.")
     key = dict(user_id=owner, account_id=account_id, task_id=data.task_id,

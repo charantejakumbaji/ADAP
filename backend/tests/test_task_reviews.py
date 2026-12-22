@@ -98,8 +98,8 @@ def test_separate_reject_replay_and_isolation(client, queue, client_factory, cre
     assert other.get("reviews").status_code == 401
     session = other.post("auth/register", json=credentials).json()
     other.headers["X-CSRF-Token"] = session["csrf_token"]
-    assert other.get("reviews").status_code == other.get("reviews/count").status_code == 403
-    assert other.post(path, json={"decision": "reject"}).status_code == 403
+    assert other.get("reviews").json()["total"] == other.get("reviews/count").json()["total"] == 0
+    assert other.post(path, json={"decision": "reject"}).status_code == 404
     stranger = client_factory(app=client.app)
     stranger.headers["X-CSRF-Token"] = stranger.post("demo/sessions").json()["csrf_token"]
     assert stranger.get("reviews").json()["total"] == 0

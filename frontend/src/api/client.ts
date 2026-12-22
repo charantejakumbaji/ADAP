@@ -224,7 +224,7 @@ export const api = {
   saveProfile: (body: ProfileFields, csrf: string, exists: boolean) =>
     request<Profile>("/me/profile", { method: exists ? "PATCH" : "POST", body, csrf }),
   accounts: (csrf: string) => request<AccountList>("/accounts", { csrf }),
-  demoTasks: (query: string, csrf: string) => request<TaskPage>(query ? "/tasks?" + query : "/tasks", { csrf }),
+  savedTasks: (query: string, csrf: string) => request<TaskPage>(query ? "/tasks?" + query : "/tasks", { csrf }),
   task: (id: string, csrf: string) => request<DemoTask>(`/tasks/${encodeURIComponent(id)}`, { csrf }),
   correctTask: (id: string, body: Correction, csrf: string) =>
     request<DemoTask>(`/tasks/${encodeURIComponent(id)}`, { method: "PATCH", body, csrf }),

@@ -14,7 +14,7 @@ from app.core.errors import ApiError, error_response, register_errors
 from app.db.session import get_db, make_engine
 from app.services.gmail_consent import GmailConsent
 from app.services.mailbox_keys import MailboxKeys
-from app.services.manual_extraction import DemoExtractor
+from app.services.manual_extraction import ManualExtractor
 from app.services.sync_runner import LocalJobRunner, SyncService
 
 logger = logging.getLogger("adap")
@@ -55,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.gmail = gmail
     app.state.gmail_consent = GmailConsent()
     app.state.sync_service = sync_service
-    app.state.demo_extractor = DemoExtractor.configured(settings.testing)
+    app.state.manual_extractor = ManualExtractor.configured(settings.testing)
     app.state.job_runner = runner
     register_errors(app)
 

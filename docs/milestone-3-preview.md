@@ -183,7 +183,7 @@ These tests use in-memory SQLite and offline SQL generation. The migration test 
 
 The important distinction for a mentor demo is **when the work happens**. Sync extracts and saves. Opening Tasks reads the saved results. Refreshing the page uses zero model requests.
 
-1. **3.7.1 · Find a task.** After a demo sync, open **Tasks**. React sends your search and filters to `GET /api/v1/tasks`. FastAPI identifies the student from the session, filters their synthetic inboxes, counts the matches and returns one page. Search for **Operating Systems**. Its date stays 8 Jan 2027 with no invented time. [Task list](../frontend/src/features/tasks/DemoTasksPage.tsx)
+1. **3.7.1 · Find a task.** After a demo sync, open **Tasks**. React sends your search and filters to `GET /api/v1/tasks`. FastAPI identifies the student from the session, filters their synthetic inboxes, counts the matches and returns one page. Search for **Operating Systems**. Its date stays 8 Jan 2027 with no invented time. [Task list](../frontend/src/features/tasks/TasksPage.tsx)
 2. **3.7.2 · Check the evidence.** Open a title. The task endpoint reads the current version. Follow the linked extraction through its AI run to the source message. Python uses the saved start and end positions to return only the matching quotes until they expire. React displays them as text. Try the internship to see how two source messages can support a single task. [Read endpoints](../backend/app/api/v1/tasks.py)
 3. **3.7.3 · Explain what changed.** Expand **Original task fields** in **Revision history**. A fresh task has version 1 only. Later versions show who changed which values, when and why. In the backend test, a student confirms an extension (version 2) and manually corrects the date (version 3). The timeline keeps all three versions. The manual correction has no email to link. [Timeline](../frontend/src/features/tasks/TaskHistory.tsx)
 
@@ -205,6 +205,17 @@ If Tasks is empty after upgrading, use **Connected accounts → Sync now** in th
 ### Clean up expired demos
 
 The worker and Demo login both remove expired demo sessions. A saved task can link revisions, evidence and an AI attempt to its sync history. Delete those records in dependency order before deleting the mailbox so PostgreSQL can check each reference. The same cleanup also runs when a student deletes a single inbox. It uses the existing tables and keeps each cleanup in one transaction.
+
+## Stage 3.9 · Extract one Gmail notice locally
+
+1. **Select one message.** Use a regular ADAP AI account and a Gmail test inbox. After syncing, click **Extract task** beneath one imported notice. React sends the saved message ID and session security headers. The backend verifies that the current student owns the message and that its Gmail inbox is active.
+2. **Reserve an attempt.** Under the inbox lock, FastAPI creates an AI run or returns the existing result. The laptop accepts one Gmail extraction at a time. FastAPI releases the database connection before waiting for Ollama.
+3. **Run the local model.** FastAPI checks that Ollama has the local Qwen3 4B model. It sends the selected subject and up to 2,000 characters of the stored excerpt to the loopback API with a JSON schema. Ollama has no tools from ADAP AI. The prompt contains no tokens or student profile.
+4. **Verify the draft.** Python validates the shape and checks the quotes and fields. A notice that says “Complete the quiz by Monday” leaves the date unresolved. If the whole draft fails verification or the notice tries to instruct the model, save a source-only review item and discard the model text.
+5. **Save the result.** Recheck ownership, the saved notice and the inbox connection after inference. Use the same task, evidence and revision tables as demo extraction. A repeated click reuses the saved result, including any later student edits.
+6. **Check the task.** Open **Tasks** or **Review**. Follow **Open in Gmail** to see the original message and correct a field if needed. Disconnect stops new extraction from that mailbox. Deleting imported data removes the derived tasks and history with the inbox.
+
+For a first trial, send a synthetic assignment with an exact deadline and another notice with “Monday” but no date into the test inbox. Automated tests use mocked Google and Ollama requests with in-memory SQLite. The pilot covers text extraction and human review. Personalized eligibility, numerical confidence and priority ranking are separate work.
 
 ## Stage 3.7.4 · Human review
 

@@ -18,6 +18,7 @@ class AISettings(BaseSettings):
     )
     ai_provider: Literal["mock", "groq"] = "mock"
     groq_api_key: SecretStr = SecretStr("")
+    gmail_local_extraction_enabled: bool = False
 
 
 def create_provider(settings: AISettings, client: httpx.Client) -> AIProvider:

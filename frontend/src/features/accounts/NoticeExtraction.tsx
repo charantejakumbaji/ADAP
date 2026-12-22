@@ -20,7 +20,10 @@ export function NoticeExtraction({ id, subject, state, onResult, refresh }: Prop
   const [failure, setFailure] = useState("")
   const { status, provider, tasks, pending, rejected } = state
   const hosted = provider === "groq"
-  const label = hosted ? `Groq · ${state.model}` : provider === "mock" ? "Mock · Offline" : "AI unavailable"
+  const local = provider === "ollama"
+  const label = hosted ? `Groq · ${state.model}`
+    : local ? `Local Ollama · ${state.model}`
+    : provider === "mock" ? "Mock · Offline" : "AI unavailable"
 
   async function extract() {
     if (busy) return
@@ -53,8 +56,8 @@ export function NoticeExtraction({ id, subject, state, onResult, refresh }: Prop
               {task.action && <p>{task.action}</p>}
             </div>
           ))}
-          {pending > 0 && <Link className="text-accent-foreground underline" to="/reviews">
-            Review suggested tasks ({pending})
+          {(pending > 0 || tasks.some(task => task.needs_review)) && <Link className="text-accent-foreground underline" to="/reviews">
+            Open review queue
           </Link>}
           {rejected > 0 && <p>Dismissed suggestions ({rejected})</p>}
           {!tasks.length && !pending && !rejected && <p>No task found in this notice.</p>}
@@ -68,6 +71,9 @@ export function NoticeExtraction({ id, subject, state, onResult, refresh }: Prop
             <div className="flex flex-wrap items-center gap-2">
               {hosted && <p className="min-w-0 flex-1 basis-52">
                 Extracting sends this synthetic subject and notice text to Groq.
+              </p>}
+              {local && <p className="min-w-0 flex-1 basis-52">
+                Ollama reads this subject and a short excerpt locally. The first run can take a few minutes.
               </p>}
               <Button variant="outline" disabled={busy} onClick={extract} aria-label={`${action} · ${subject}`}>
                 {action}

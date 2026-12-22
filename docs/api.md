@@ -32,8 +32,8 @@ Run the [setup](../README.md) and open [interactive API documentation](http://lo
 | `GET /accounts/gmail/callback` | Validates the one-use state, signed-in student and mailbox selection. Exchanges the code for a Gmail grant using PKCE, then redirects to `/accounts` with a safe `gmail` outcome. |
 | `POST /accounts/{id}/sync` | 202 with a queued sync run or the account's existing queued or running job. |
 | `GET /sync-runs/{id}` | Returns the caller's run status and counts for polling. |
-| `GET /accounts/{id}/communications` | Returns `{ "items": [...] }` with owned message metadata for this mailbox. Each item has `id`, `sender`, `subject`, `received_at`, `snippet`, `is_demo` and `extraction` (null for live mail and unsupported examples). `limit` defaults to 25 and accepts 1–100. `offset` defaults to 0 and accepts 0–10,000. Text is untrusted. |
-| `POST /communications/{id}/extract` | Demo only. No request body. Use the session and CSRF headers. Runs one approved synthetic notice with the configured provider or returns its saved result. |
+| `GET /accounts/{id}/communications` | Returns `{ "items": [...] }` with owned message metadata for this mailbox. Each item has `id`, `sender`, `subject`, `received_at`, `snippet`, `is_demo` and `extraction` (null when the notice is unsupported, or Gmail extraction is disabled and no run exists). `limit` defaults to 25 and accepts 1–100. `offset` defaults to 0 and accepts 0–10,000. Text is untrusted. |
+| `POST /communications/{id}/extract` | No request body. Use the session and CSRF headers. Runs one owned message or returns its saved result. The demo accepts approved synthetic notices. Regular sessions use local Ollama for Gmail when enabled. |
 | `POST /accounts/{id}/disconnect` | Stops new syncs, clears local credentials and attempts remote revocation. Preserves imports. |
 | `DELETE /accounts/{id}` | Disconnects and deletes the selected mailbox, its imports and its sync runs. A live mailbox purge requires sign-in within the previous 10 minutes. |
 
@@ -49,11 +49,11 @@ The POST result and the GET item's non-null `extraction` use the same shape. Ope
 | `pending`, `rejected` | Counts of suggestions awaiting a decision or dismissed. A successful result may have no candidates. |
 | `error` | Safe guidance or null. Provider response bodies stay private. |
 
-Repeat a failed POST to retry. A successful run is reused, including empty results and later student edits. A concurrent attempt returns 409. After two minutes an interrupted run can be retried. Missing session gives 401, failed CSRF or a regular student gives 403, foreign or unsupported IDs give 404, inactive inbox gives 409, local Groq throttling gives 429 and unavailable server settings give 503. Upstream errors are stored as failed attempts with a safe message.
+Repeat a failed POST to retry. A saved result is reused, including empty results, review items and later student edits. A concurrent attempt on the same message returns 409. The local server accepts one Gmail extraction at a time and returns 409 when busy. An interrupted run can be retried after two minutes for demos or seven minutes for Gmail. Missing session gives 401, failed CSRF gives 403, foreign or unsupported IDs give 404, inactive inbox gives 409, Groq throttling gives 429 and disabled server settings give 503. Provider errors are mapped to safe failed states. A blocked prompt or unverified Gmail draft returns `status: "success"` with a pending source-only review item and no task.
 
-### Milestone 3 demo task preview
+### Saved tasks
 
-Stage 3.7 reads saved tasks and records student decisions. The worker runs extraction during sync. All task and review routes require an authenticated demo session. Signed-out requests receive 401 and regular sessions receive 403. Missing, deleted and other students' records return the same 404 for an individual resource. Invalid parameters return 422. IDs are UUIDs.
+Task and review routes require sign-in and return only the student's own inbox data for the current mode. Demo sync can create tasks. Gmail sync imports messages and waits for the student to select one for extraction. Signed-out requests receive 401. Missing, deleted and other students' records return the same 404 for an individual resource. Invalid parameters return 422. IDs are UUIDs.
 
 | Request | Result |
 |---|---|
@@ -89,7 +89,7 @@ Example correction with an optional 24-hour clock in IST. Omit `clock` for a cal
 
 ### Opening a live Gmail source
 
-Each task source reference and evidence response includes the communication's `is_demo` flag. The shared Gmail shortcut requires a regular session and an explicitly live source. For now the live shortcut appears in Connected accounts. All tasks and proposals use synthetic evidence.
+Each task source reference and evidence response includes the communication's `is_demo` flag. The Gmail shortcut is available in Connected accounts, Tasks and Review for regular sessions and live sources.
 
 `GET /communications/{communication_id}/gmail` is a browser navigation for a regular session. It checks the imported message owner and Gmail account, validates the stored provider ID and returns a 303 to Google's account chooser with a Gmail web destination. It returns 404 for synthetic, missing, malformed or foreign sources. The URL carries no tokens or email address. Direct navigation is best effort. Choose the matching mailbox and use subject and date as a fallback. The endpoint does not call a model or request more permissions.
 

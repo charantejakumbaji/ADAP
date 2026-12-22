@@ -18,7 +18,7 @@ export function AppShell() {
   const [attempt, setAttempt] = useState(0)
   const refresh = useCallback(() => setAttempt(value => value + 1), [])
   useEffect(() => {
-    if (session?.mode !== "demo" || !session.profile_complete) return
+    if (!session?.profile_complete) return
     let current = true
     authenticated(api.reviewCount).then(
       result => { if (current) setCount(result.total) },
@@ -55,11 +55,11 @@ export function AppShell() {
               <NavLink className="side-link" to="/dashboard">
                 <LayoutDashboard aria-hidden size={19} />Dashboard
               </NavLink>
-              {demo && <NavLink className="side-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>}
-              {demo && <NavLink className="side-link" to="/reviews" aria-label={reviewLabel}>
+              <NavLink className="side-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>
+              <NavLink className="side-link" to="/reviews" aria-label={reviewLabel}>
                 <ClipboardCheck aria-hidden size={19} />Review
                 {!!count && <span className="ml-auto rounded-full bg-warning-soft px-2 text-caption text-warning">{count}</span>}
-              </NavLink>}
+              </NavLink>
               <p className="mx-3 mt-5 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Account</p>
               <NavLink className="side-link" to="/accounts">
                 <Link2 aria-hidden size={19} />Connected accounts
@@ -105,10 +105,10 @@ export function AppShell() {
         {session.profile_complete && (
           <>
             <NavLink className="bottom-link" to="/dashboard"><LayoutDashboard aria-hidden size={19} />Home</NavLink>
-            {demo && <NavLink className="bottom-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>}
-            {demo && <NavLink className="bottom-link" to="/reviews" aria-label={reviewLabel}>
+            <NavLink className="bottom-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>
+            <NavLink className="bottom-link" to="/reviews" aria-label={reviewLabel}>
               <ClipboardCheck aria-hidden size={19} /><span>Review{count ? " " + count : ""}</span>
-            </NavLink>}
+            </NavLink>
             <NavLink className="bottom-link" to="/accounts"><Link2 aria-hidden size={19} />Accounts</NavLink>
           </>
         )}

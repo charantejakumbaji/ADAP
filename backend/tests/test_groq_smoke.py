@@ -117,7 +117,7 @@ def test_groq_blocks_other_content_before_http(update):
     settings = AISettings(_env_file=None, ai_provider="groq", groq_api_key=KEY)
     with httpx.Client(transport=httpx.MockTransport(_reject_http)) as client:
         provider = create_provider(settings, client)
-        with pytest.raises(ExtractionError, match="synthetic"):
+    with pytest.raises(ExtractionError, match="message source|approved synthetic"):
             provider.extract(workshop_item().model_copy(update=update))
 
 

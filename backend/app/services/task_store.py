@@ -1,4 +1,4 @@
-"""Save demo results in the caller's transaction while the sync holds its inbox lock."""
+"""Save verified candidates while the caller holds the inbox lock."""
 
 from datetime import UTC, date, datetime, timedelta
 from time import monotonic
@@ -104,7 +104,7 @@ def _save_candidate(db: Session, run: AIRun, item: CommunicationItem, ordinal: i
         extraction.resolution_reason = "MISSING_TASK_DETAILS"
         return
 
-    # Exact replay of the same synthetic content and candidate position in this inbox.
+    # Exact replay of the same content and candidate position in this inbox.
     # A changed notice has a different hash and cannot overwrite student corrections.
     identity = f"{item.content_hash}:{ordinal}"
     task = db.scalar(select(Task).where(

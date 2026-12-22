@@ -48,6 +48,9 @@ const labels: Record<string, string> = {
   CONFIRM_EXTENSION: "Deadline extension",
   CONFIRM_CANCELLATION: "Cancellation",
   CONFIRM_DUPLICATE: "Possible duplicate",
+  MISSING_TASK_DETAILS: "Missing task details",
+  UNTRUSTED_INSTRUCTIONS: "Possible instructions aimed at the model",
+  UNVERIFIED_DRAFT: "Draft could not be verified",
 }
 
 function CompareNotice({ proposal, done }: { proposal: Proposal; done: Done }) {
@@ -60,6 +63,7 @@ function CompareNotice({ proposal, done }: { proposal: Proposal; done: Done }) {
   const [failure, setFailure] = useState("")
   const [stale, setStale] = useState(false)
   const extension = reason === "CONFIRM_EXTENSION"
+  const sourceOnly = ["MISSING_TASK_DETAILS", "UNTRUSTED_INSTRUCTIONS", "UNVERIFIED_DRAFT"].includes(reason)
   const accept = extension ? "Accept extension" : reason === "CONFIRM_CANCELLATION"
     ? "Confirm cancellation" : "Link as duplicate"
 
@@ -101,9 +105,10 @@ function CompareNotice({ proposal, done }: { proposal: Proposal; done: Done }) {
         </select>
       </label>}
       <div className="grid gap-4 text-control stack:grid-cols-2">
-        {task ? <CurrentNotice task={task} /> : <p>{targets.length ? "Select a task to compare." : "No matching active task in this inbox."}</p>}
+        {task ? <CurrentNotice task={task} /> : <p>{sourceOnly ? "Open the source notice to check the details."
+          : targets.length ? "Select a task to compare." : "No matching active task in this inbox."}</p>}
         <div className="min-w-0 space-y-2">
-          <h3>Proposed change · {source.is_demo ? "Synthetic email" : "Gmail"}</h3>
+          <h3>{sourceOnly ? "Source to check" : "Proposed change"} · {source.is_demo ? "Synthetic email" : "Gmail"}</h3>
           <GmailSourceLink source={source} />
           <p>{source.subject}</p>
           <p className="text-muted-foreground">{source.sender} · {formatDate(source.received_at)}</p>
@@ -157,17 +162,19 @@ export function ReviewPage() {
   function item(entry: Proposal | DemoTask) {
     const open = active === entry.id
     const proposal = "targets" in entry
+    const source = proposal ? entry.source : entry.sources[0]
+    const title = proposal ? entry.source.subject : entry.title
     const inbox = data?.inboxes.find(box => box.id === entry.account_id)
     return (
       <Card key={entry.id}>
-        <p className="text-caption font-semibold text-muted-foreground">{inbox?.email} · Synthetic email</p>
+        <p className="text-caption font-semibold text-muted-foreground">{inbox?.email} · {source?.is_demo ? "Synthetic email" : "Gmail"}</p>
         <h3>
           <button className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-item text-accent-foreground"
             aria-expanded={open} onClick={() => {
               setResult(undefined)
               setActive(open ? "" : entry.id)
             }}>
-            {proposal ? entry.source.subject.replace(/^\[Demo\] /, "") : entry.title}
+            {proposal && source?.is_demo ? title.replace(/^\[Demo\] /, "") : title}
             <ChevronDown size={18} aria-hidden className={open ? "rotate-180" : ""} />
           </button>
         </h3>

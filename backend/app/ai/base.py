@@ -1,4 +1,4 @@
-"""Common contract for extracting a draft from normalized synthetic mail."""
+"""Common contract for extracting drafts from normalized messages."""
 
 from abc import ABC, abstractmethod
 from datetime import date
@@ -54,9 +54,12 @@ class AIProvider(ABC):
     def extract_many(self, item: CommunicationItem) -> list[Draft]:
         return self._validated_drafts(item, multiple=True)
 
+    def accepts(self, item: CommunicationItem) -> bool:
+        return item.is_demo and item.source_type == "demo"
+
     def _validated_drafts(self, item: CommunicationItem, *, multiple: bool) -> list[Draft]:
-        if not item.is_demo or item.source_type != "demo":
-            raise ExtractionError("This experiment accepts only synthetic notices.")
+        if not self.accepts(item):
+            raise ExtractionError("The provider is unavailable for this message source.")
         if _OVERRIDE.search(item.subject) or _OVERRIDE.search(item.body_excerpt):
             raise SuspiciousNotice("Needs review. Possible instruction override blocked locally.")
 

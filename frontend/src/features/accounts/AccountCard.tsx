@@ -70,7 +70,7 @@ function ImportedMessages({ account }: { account: ConnectedAccount }) {
                     <p className="text-caption text-muted-foreground">{message.sender} · {dateInIndia(message.received_at)}</p>
                     {message.snippet && <p className="mt-1 text-control text-muted-foreground">{message.snippet}</p>}
                     {!account.is_demo && <GmailSourceLink source={message} />}
-                    {account.is_demo && message.is_demo && message.extraction && (
+                    {message.extraction && (
                       <NoticeExtraction
                         id={message.id}
                         subject={message.subject}
