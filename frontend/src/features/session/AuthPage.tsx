@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
-import { ArrowRight, ChevronRight, FlaskConical } from "lucide-react"
+import { ArrowRight, ChevronRight, ClipboardCheck, FlaskConical, ShieldCheck } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
 import { api, errorMessage, type AuthConfig, type Credentials } from "@/api/client"
+import notebooks from "@/assets/notebooks.svg"
 import { Brand } from "@/components/Brand"
 import { FormField } from "@/components/FormField"
 import { ErrorNotice } from "@/components/Status"
+import { ThemeControl } from "@/components/ThemeControl"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useFormSubmit, type Validation } from "@/lib/useFormSubmit"
@@ -57,11 +59,23 @@ export function AuthPage({ register = false }: { register?: boolean }) {
 
   return (
     <>
-      <header className="flex min-h-15 items-center border-b bg-card px-4 stack:min-h-17 stack:px-[clamp(24px,3.5vw,56px)]">
+      <header className="flex min-h-15 items-center justify-between gap-2 border-b bg-card px-4 stack:min-h-17 stack:px-[clamp(24px,3.5vw,56px)]">
         <Brand />
+        <ThemeControl />
       </header>
-      <main id="main" className="px-4 py-6 stack:py-11">
-        <Card className="mx-auto max-w-[460px] stack:p-8">
+      <main id="main" className="mx-auto grid w-full max-w-[1070px] px-4 py-6 stack:py-11 desktop:grid-cols-[1.06fr_1fr] desktop:items-stretch desktop:gap-5">
+        <aside className="relative isolate hidden min-h-132 flex-col justify-between overflow-hidden rounded-lg bg-hero p-8 text-hero-foreground desktop:flex">
+          <div className="relative">
+            <h2 className="max-w-[15ch] text-cover leading-heading">Keep college deadlines in view</h2>
+            <p className="mt-4 max-w-[32ch] text-hero-muted">Find assignments, events and opportunities in the notices you receive.</p>
+            <ul className="mt-6 space-y-3 text-control font-semibold">
+              <li className="flex items-center gap-2"><ShieldCheck size={18} aria-hidden className="text-hero-check" />Read-only Gmail connection</li>
+              <li className="flex items-center gap-2"><ClipboardCheck size={18} aria-hidden className="text-hero-check" />Source evidence for saved tasks</li>
+            </ul>
+          </div>
+          <img src={notebooks} alt="" className="mt-3 w-[min(75%,320px)] self-end" />
+        </aside>
+        <Card className="mx-auto w-full max-w-[480px] stack:p-8 desktop:m-0 desktop:max-w-none">
           <h1>{register ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-3 text-muted-foreground">
             {register ? "Start with your student email. Gmail access is a separate step." : "Sign in to your student workspace."}
@@ -85,7 +99,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             </Button>
           </form>
 
-          <div className="mt-4 grid gap-3">
+          <div className="mt-5 grid gap-3 border-t pt-5">
             {configError ? <ErrorNotice message={configError} retry={loadOptions} /> : !config ? (
               <p role="status" className="text-control text-muted-foreground">Checking sign-in options…</p>
             ) : (

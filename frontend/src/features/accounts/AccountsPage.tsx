@@ -209,7 +209,7 @@ export function AccountsPage() {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="page-header">
         <div>
           <h1 ref={heading} tabIndex={-1}>Connected accounts</h1>
           <p className="mt-1.5 text-muted-foreground">Manage inbox access, sync history and stored data.</p>

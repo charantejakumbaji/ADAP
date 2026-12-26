@@ -188,8 +188,13 @@ export function ReviewPage() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1}>Review queue</h1>
-      <p className="mt-2 mb-5 text-muted-foreground">Check the source before changing a task. Unconfirmed suggestions leave saved values in place.</p>
+      <div className="page-header">
+        <div>
+          <h1 ref={heading} tabIndex={-1}>Review queue</h1>
+          <p className="mt-2 text-muted-foreground">Check the source before changing a task. Unconfirmed suggestions leave saved values in place.</p>
+        </div>
+        <Button asChild variant="outline"><Link to="/tasks">View all tasks</Link></Button>
+      </div>
       {result && <p role="status" className="mb-4 rounded-sm bg-success-soft p-3 text-success">
         {result.message} {result.taskId && <Link className="font-semibold underline" to={"/tasks/" + result.taskId + "?from=reviews"}>View task</Link>}
       </p>}

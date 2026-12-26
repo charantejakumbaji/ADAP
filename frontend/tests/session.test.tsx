@@ -20,6 +20,7 @@ function open(path: string, handler: (route: string, options: RequestInit) => Re
     if (route === "/auth/config") return Promise.resolve(Response.json({ google_enabled: false, demo_enabled: true }))
     if (route === "/accounts") return Promise.resolve(Response.json({ gmail_enabled: false, accounts: [] }))
     if (route === "/reviews/count") return Promise.resolve(Response.json({ total: 0 }))
+    if (route === "/tasks") return Promise.resolve(Response.json({ items: [], total: 0, limit: 4, offset: 0, inboxes: [] }))
     return Promise.resolve(signedOut())
   })
   vi.stubGlobal("fetch", fetch)
@@ -28,6 +29,44 @@ function open(path: string, handler: (route: string, options: RequestInit) => Re
 }
 
 describe("authentication", () => {
+  it("shows saved task and review data in the dashboard", async () => {
+    open("/dashboard", route => {
+      if (route === "/me") return Response.json(signedIn)
+      if (route === "/reviews/count") return Response.json({ total: 1 })
+      if (route === "/tasks") return Response.json({
+        total: 1, limit: 4, offset: 0, inboxes: [],
+        items: [{
+          id: "notice-1", title: "Cloud computing assignment", deadline_date: "2027-03-18",
+          deadline_state: "date_only", notice_state: "active", review_reasons: ["action"],
+        }],
+      })
+    })
+    expect(await screen.findByRole("heading", { name: "1 saved task" })).toBeVisible()
+    expect(await screen.findByRole("link", { name: /Cloud computing assignment/ })).toHaveAttribute("href", "/tasks/notice-1")
+    expect(await screen.findByText("1 item needs your attention.")).toBeVisible()
+    expect(screen.queryByText("No tasks yet")).toBeNull()
+  })
+
+  it("carries the selected theme from sign-in into the workspace", async () => {
+    open("/login", route => {
+      if (route === "/demo/sessions") return Response.json({ ...signedIn, mode: "demo", email: null })
+    })
+    const user = userEvent.setup()
+    try {
+      await user.selectOptions(await screen.findByLabelText("Color theme"), "dark")
+      expect(document.documentElement.dataset.theme).toBe("dark")
+      expect(localStorage.getItem("adap-theme")).toBe("dark")
+      await user.click(screen.getByRole("button", { name: "Demo login" }))
+      expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeVisible()
+      expect(screen.getByLabelText("Color theme")).toHaveValue("dark")
+      await user.selectOptions(screen.getByLabelText("Color theme"), "system")
+      expect(document.documentElement).not.toHaveAttribute("data-theme")
+    } finally {
+      localStorage.removeItem("adap-theme")
+      delete document.documentElement.dataset.theme
+    }
+  })
+
   it("protects the dashboard, labels both fields and focuses the first invalid value", async () => {
     const fetch = open("/dashboard")
     const user = userEvent.setup()

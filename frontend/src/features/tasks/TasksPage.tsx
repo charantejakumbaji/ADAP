@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { Mail, Search } from "lucide-react"
+import { BookOpen, BriefcaseBusiness, CalendarDays, ClipboardList, GraduationCap, Mail, Search } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
 import { api, type DemoTask, type TaskPage } from "@/api/client"
 import { ErrorNotice, Loading } from "@/components/Status"
@@ -11,20 +11,33 @@ import { useAuth } from "@/features/session/AuthProvider"
 import { formatDate, TaskFacts, TaskStatus } from "./TaskFacts"
 import { useTaskRead } from "./useTaskRead"
 
+const categoryIcon = {
+  assignment: BookOpen, exam: ClipboardList, internship: BriefcaseBusiness,
+  event: CalendarDays, scholarship: GraduationCap,
+}
+
 function TaskCard({ task, search, inbox }: { task: DemoTask; search: string; inbox?: string }) {
   const path = "/tasks/" + task.id + search
   const source = task.sources[0]
+  const Icon = task.category ? categoryIcon[task.category] : ClipboardList
   return (
-    <Card>
-      <TaskStatus task={task} />
-      <h2 className="mt-3"><Link className="text-accent-foreground hover:underline" to={path}>{task.title}</Link></h2>
-      <TaskFacts task={task} />
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 border-t pt-1 text-caption text-muted-foreground">
+    <Card className="flex flex-col stack:p-5">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground">
+          <Icon size={19} aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h2><Link className="hover:text-accent-foreground hover:underline" to={path}>{task.title}</Link></h2>
+          <div className="mt-2"><TaskStatus task={task} /></div>
+        </div>
+      </div>
+      <div className="grow py-2"><TaskFacts task={task} compact /></div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 border-t pt-1 text-caption text-muted-foreground">
         {source ? <Button asChild variant="link">
           <Link to={path + "#source-" + source.id}><Mail size={16} aria-hidden />Source email · {formatDate(source.received_at)}</Link>
         </Button> : <span>Source unavailable</span>}
         {source && <GmailSourceLink source={source} />}
-        <span>{inbox} · Version {task.version}</span>
+        <span>{inbox && `${inbox} · `}Version {task.version}</span>
       </div>
     </Card>
   )
@@ -68,10 +81,15 @@ export function TasksPage() {
   const filtered = ["q", "account_id", "category", "progress", "needs_review", "offset"].some(name => params.has(name))
   return (
     <>
-      <h1>Tasks</h1>
-      <p className="mt-1.5 mb-6 text-muted-foreground">
-        Saved from your {demo ? "synthetic" : "Gmail"} inboxes. Open a task to check its source and history.
-      </p>
+      <div className="page-header">
+        <div>
+          <h1>Tasks</h1>
+          <p className="mt-2 text-muted-foreground">
+            Saved from your {demo ? "synthetic" : "Gmail"} inboxes. Open a task to check its source and history.
+          </p>
+        </div>
+        <Button asChild variant="outline"><Link to="/reviews">Open review queue</Link></Button>
+      </div>
       <Card className="mb-5">
         <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={event => {
           event.preventDefault()
@@ -111,8 +129,10 @@ export function TasksPage() {
             <p role="status" className="text-control font-semibold text-muted-foreground">
               Showing {data.offset + 1}–{data.offset + data.items.length} of {data.total} tasks
             </p>
-            {data.items.map(task => <TaskCard key={task.id} task={task} search={query ? "?" + query : ""}
-              inbox={data.inboxes.find(item => item.id === task.account_id)?.email} />)}
+            <div className="grid grid-cols-1 gap-4 min-[1160px]:grid-cols-2">
+              {data.items.map(task => <TaskCard key={task.id} task={task} search={query ? "?" + query : ""}
+                inbox={data.inboxes.find(item => item.id === task.account_id)?.email} />)}
+            </div>
             {data.total > data.limit && <nav className="flex justify-between" aria-label="Task pages">
               <Button variant="outline" disabled={!data.offset}
                 onClick={() => change("offset", data.offset > data.limit ? String(data.offset - data.limit) : "")}>Previous</Button>

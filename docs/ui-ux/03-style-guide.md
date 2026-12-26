@@ -15,7 +15,7 @@ The following ratios use sRGB relative luminance for the exact foreground and ba
 | Use | Foreground | Background | Contrast |
 |---|---|---|---:|
 | Body text on cards | `foreground` #1c2035 | `card` #ffffff | 16.06∶1 |
-| Secondary text on canvas | `muted-foreground` #555e76 | `background` #f6f7fa | 6.03∶1 |
+| Secondary text on canvas | `muted-foreground` #555e76 | `background` #f5f6fa | 5.99∶1 |
 | Primary action | `primary-foreground` #ffffff | `primary` #5143c6 | 7.08∶1 |
 | Primary hover | `primary-foreground` #ffffff | `primary-hover` #3e32a6 | 9.49∶1 |
 | Selected item | `accent-foreground` #3e32a6 | `accent` #eeecff | 8.17∶1 |
@@ -26,13 +26,27 @@ The following ratios use sRGB relative luminance for the exact foreground and ba
 | Destructive action | `destructive-foreground` #ffffff | `destructive` #aa2845 | 6.78∶1 |
 | Feature heading | `hero-foreground` #ffffff | `hero` #2b2860 | 13.33∶1 |
 | Feature metadata | `hero-muted` #dfddff | `hero` #2b2860 | 10.11∶1 |
-| Input edge on canvas | `input` #80889c | `background` #f6f7fa | 3.31∶1 |
+| Input edge on canvas | `input` #80889c | `background` #f5f6fa | 3.28∶1 |
 | Focus on white | `ring` #5445d3 | `card` #ffffff | 6.63∶1 |
 
 - Use `border` (#dfe3ed) for decorative dividers, `input` for essential field outlines, `muted` (#eff1f6) for quiet surfaces and `card` for content. All field labels use foreground ink.
 - In a light badge, pair the semantic ink with its own soft background. In a filled button, use the corresponding white foreground. Reserve danger for failures and destructive actions. A missing profile fact uses warning.
 - Show focus with a 3 px ring and a 3 px gap. Use white focus on indigo. For date cells, keep the selected border and add a dashed inner outline on focus. Calendar markers distinguish an opportunity, event and deadline with a diamond, circle and square.
-- The preview is light only. Recheck all pairs before introducing a dark theme. Passing colour pairs is one part of accessible interaction.
+- The static preview shows the light palette. The React app offers Light, Dark and System and remembers the choice in the browser.
+
+## Dark palette
+
+The canvas uses `#10121c` and cards use `#1a1d2b`. Light indigo marks actions and outlined controls use a brighter border than decorative dividers. The same icons and text identify statuses in both themes.
+
+| Use | Foreground | Background | Contrast |
+|---|---|---|---:|
+| Body text on cards | `foreground` #eff1fb | `card` #1a1d2b | 14.86∶1 |
+| Secondary text on canvas | `muted-foreground` #b2bbd1 | `background` #10121c | 9.71∶1 |
+| Primary action | `primary-foreground` #211b48 | `primary` #b9afff | 8.09∶1 |
+| Needs review | `warning` #ffd88e | `warning-soft` #433422 | 8.82∶1 |
+| Issue or failure | `danger` #ffabbc | `danger-soft` #462834 | 7.32∶1 |
+| Input edge on card | `input` #737d99 | `card` #1a1d2b | 4.08∶1 |
+| Focus on card | `ring` #b9afff | `card` #1a1d2b | 8.48∶1 |
 
 ## Type and language
 

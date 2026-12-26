@@ -1,55 +1,59 @@
 @import "tailwindcss";
 
-/* Copied from docs/ui-ux/design-tokens.json so this package builds independently. */
+/* Semantic colors follow the selected color scheme, including native controls. */
 :root {
-  --background: #f6f7fa;
-  --foreground: #1c2035;
-  --card: #ffffff;
-  --muted: #eff1f6;
-  --muted-foreground: #555e76;
-  --border: #dfe3ed;
-  --input: #80889c;
-  --primary: #5143c6;
-  --primary-hover: #3e32a6;
-  --accent: #eeecff;
-  --secondary: #f3f4f9;
-  --success: #11654f;
-  --success-soft: #def6ec;
-  --warning: #854200;
-  --warning-soft: #fff0d5;
-  --destructive: #aa2845;
-  --danger-soft: #ffe7ee;
-  --info: #1d549a;
-  --info-soft: #e5f0ff;
-  --hero: #2b2860;
-  --hero-muted: #dfddff;
-  --ring: #5445d3;
-  --card-foreground: #1c2035;
-  --popover: #ffffff;
-  --popover-foreground: #1c2035;
-  --primary-foreground: #ffffff;
-  --secondary-foreground: #1c2035;
-  --accent-foreground: #3e32a6;
-  --destructive-foreground: #ffffff;
-  --danger: #aa2845;
-  --danger-foreground: #ffffff;
-  --success-foreground: #ffffff;
-  --warning-foreground: #ffffff;
-  --info-foreground: #ffffff;
+  color-scheme: light dark;
+  --background: light-dark(#f5f6fa, #10121c);
+  --foreground: light-dark(#1c2035, #eff1fb);
+  --card: light-dark(#ffffff, #1a1d2b);
+  --muted: light-dark(#eff1f6, #242838);
+  --muted-foreground: light-dark(#555e76, #b2bbd1);
+  --border: light-dark(#dfe3ed, #373d53);
+  --input: light-dark(#80889c, #737d99);
+  --primary: light-dark(#5143c6, #b9afff);
+  --primary-hover: light-dark(#3e32a6, #cec7ff);
+  --accent: light-dark(#eeecff, #29264b);
+  --secondary: light-dark(#f3f4f9, #232738);
+  --success: light-dark(#11654f, #8ee7c8);
+  --success-soft: light-dark(#def6ec, #203d35);
+  --warning: light-dark(#854200, #ffd88e);
+  --warning-soft: light-dark(#fff0d5, #433422);
+  --destructive: light-dark(#aa2845, #ffabbc);
+  --danger-soft: light-dark(#ffe7ee, #462834);
+  --info: light-dark(#1d549a, #a9ccff);
+  --info-soft: light-dark(#e5f0ff, #222f4b);
+  --hero: light-dark(#2b2860, #272247);
+  --hero-muted: light-dark(#dfddff, #d8d3fa);
+  --ring: light-dark(#5445d3, #b9afff);
+  --primary-foreground: light-dark(#ffffff, #211b48);
+  --accent-foreground: light-dark(#3e32a6, #ddd7ff);
+  --destructive-foreground: light-dark(#ffffff, #411722);
+  --success-foreground: light-dark(#ffffff, #123329);
+  --warning-foreground: light-dark(#ffffff, #392409);
+  --info-foreground: light-dark(#ffffff, #1a2d4d);
+  --accent-hover: light-dark(#e2deff, #362f61);
+  --sidebar: light-dark(#ffffff, #161925);
   --hero-foreground: #ffffff;
   --hero-highlight: #ffdf94;
   --hero-check: #8aeacb;
-  --accent-hover: #e2deff;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1c2035;
-  --sidebar-primary: #5143c6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeecff;
-  --sidebar-accent-foreground: #3e32a6;
-  --sidebar-border: #dfe3ed;
-  --sidebar-ring: #5445d3;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --danger: var(--destructive);
+  --danger-foreground: var(--destructive-foreground);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   --radius: 1rem;
 }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -68,8 +72,8 @@
   --radius-md: 0.75rem;
   --radius-lg: var(--radius);
   --radius-full: 9999px;
-  --shadow-card: 0 2px 4px #1c203505;
-  --shadow-dialog: 0 18px 54px #1c203529;
+  --shadow-card: 0 1px 2px light-dark(#19223b0a, #00000024);
+  --shadow-dialog: 0 18px 54px light-dark(#1c203529, #000000a0);
   --breakpoint-stack: 45rem;
   --breakpoint-desktop: 56.25rem;
   --text-eyebrow: .71875rem;
@@ -166,6 +170,11 @@
     outline-offset: 3px;
   }
 
+  /* Route changes focus these headings for screen readers. Interactive controls keep their focus ring. */
+  :is(h1, h2, h3)[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   :where(a, button, input, textarea, [tabindex]) {
     scroll-margin-block: 6rem;
   }
@@ -180,7 +189,7 @@
 
 @layer components {
   .side-link, .bottom-link {
-    @apply flex items-center font-medium text-muted-foreground hover:bg-background;
+    @apply flex min-w-0 items-center font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
   }
 
   .side-link {
@@ -188,7 +197,7 @@
   }
 
   .bottom-link {
-    @apply min-h-16 flex-1 flex-col justify-center gap-1 border-t-[3px] border-transparent text-badge;
+    @apply min-h-15 flex-1 flex-col justify-center gap-1 border-t-[3px] border-transparent text-caption;
   }
 
   .side-link[aria-current="page"], .bottom-link[aria-current="page"] {
@@ -201,5 +210,9 @@
 
   .workspace-layout {
     @apply grid grid-cols-1 items-start gap-4 stack:grid-cols-[minmax(0,1.55fr)_minmax(268px,1fr)] xl:grid-cols-[minmax(0,1.8fr)_minmax(302px,1fr)] xl:gap-5.5;
+  }
+
+  .page-header {
+    @apply mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 stack:mb-7;
   }
 }

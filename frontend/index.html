@@ -3,7 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#5143c6" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved preference before the page paints.
+      try {
+        const theme = localStorage.getItem("adap-theme")
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <link rel="icon" href="/adap.svg" type="image/svg+xml" />
     <title>ADAP AI</title>
   </head>

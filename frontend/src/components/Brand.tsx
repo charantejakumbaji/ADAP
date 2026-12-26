@@ -15,7 +15,7 @@ export function DemoBanner() {
     <div className="inline-flex flex-wrap items-center gap-1.5 rounded-sm bg-accent px-2 py-1.5 text-xs text-accent-foreground stack:gap-2 stack:px-3 stack:text-caption">
       <FlaskConical size={16} aria-hidden />
       <strong>Demo mode</strong>
-      <span className="border-l border-primary/40 pl-1.5 font-medium stack:pl-2">Synthetic emails</span>
+      <span className="sr-only border-l border-primary/40 pl-1.5 font-medium min-[400px]:not-sr-only stack:pl-2">Synthetic emails</span>
     </div>
   )
 }

@@ -33,7 +33,7 @@ export function ProfilePage({ setup = false }: { setup?: boolean }) {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="page-header">
         <div>
           <h1>{setup ? "Set up your profile" : "Student profile"}</h1>
           <p className="mt-1.5 text-muted-foreground">Used to explain which notices apply to you.</p>

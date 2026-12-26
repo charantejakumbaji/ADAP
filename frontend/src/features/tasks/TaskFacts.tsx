@@ -34,7 +34,7 @@ export function TaskStatus({ task }: { task: DemoTask }) {
   )
 }
 
-export function TaskFacts({ task }: { task: DemoTask }) {
+export function TaskFacts({ task, compact = false }: { task: DemoTask; compact?: boolean }) {
   const due = task.deadline_at ?? task.deadline_date
   const unclear = task.deadline_state === "unclear"
   return (
@@ -51,7 +51,7 @@ export function TaskFacts({ task }: { task: DemoTask }) {
           ))}
         </ul>
       )}
-      <dl className="mt-4 grid gap-2 border-t pt-3 text-control text-muted-foreground">
+      {!compact && <dl className="mt-4 grid gap-2 border-t pt-3 text-control text-muted-foreground">
         <div><dt className="inline font-semibold text-foreground">Eligibility</dt>{" "}
           <dd className="inline">Not evaluated · {task.eligibility_text ? "Notice criteria — " + task.eligibility_text : "No verified criteria saved"}</dd>
         </div>
@@ -61,7 +61,7 @@ export function TaskFacts({ task }: { task: DemoTask }) {
         <div><dt className="inline font-semibold text-foreground">Extraction confidence</dt>{" "}
           <dd className="inline">Unavailable · Check the verified quotes and review flags</dd>
         </div>
-      </dl>
+      </dl>}
     </>
   )
 }
