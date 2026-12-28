@@ -2,7 +2,17 @@
 
 [Screen gallery](mockups/index.html) · [Design tokens](design-tokens.json) · [Working CSS](mockups/styles.css) · [Component behaviour](04-ui-spec.md)
 
-## Direction
+## Live app
+
+The React app opens at `/` with a campus illustration and an interactive sample planner. Choose a day and a task to compare the deadline with its source sentence. The preview runs locally with sample text and needs no mailbox. **Try demo** starts an isolated session when enabled. **Sign in** opens `/login`. A returning student with an active session goes straight to the dashboard or profile setup.
+
+The first visit uses light mode. The theme selector saves Light, Dark or System on this device. Switching themes changes the campus from day to night. Newsreader sets the display headings and Plus Jakarta Sans sets the controls and body text. The fonts and artwork are served locally. Reduced motion removes the entrance animations. Text and controls sit on solid surfaces inside the planner’s translucent frame.
+
+The dashboard calendar opens on the week of the next dated item, or this week if none remain. It uses up to 100 tasks in deadline order and shows a notice if more exist. Select a day to see its tasks in India time. Clear the date to return to the first five items. **Recent** shows the five newest tasks. **Source** loads the original excerpts on demand. The upcoming deadline skips past, inactive and flagged tasks. Open **View all tasks** to search the complete list and **Filters** to narrow it. Navigation moves to the bottom on screens narrower than 1060 px.
+
+Use the [live theme](../../frontend/src/index.css), [landing page styles](../../frontend/src/features/landing/landing.css) and [workspace styles](../../frontend/src/components/workspace.css) for the current implementation. The sections below describe the original offline mockups.
+
+## Original mockup direction
 
 Lead with what the student needs to do, then show when and why. The deep indigo panel draws attention to one confirmed action. Keep the rest of the workspace light so dates, evidence and conflicting information are easy to compare. The line icons, folded-paper logo and notebook illustration are local SVG artwork. No remote assets or fonts are required.
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
-import { BookOpen, BriefcaseBusiness, CalendarDays, ClipboardList, GraduationCap, Mail, Search } from "lucide-react"
+import { Mail, Search, SlidersHorizontal } from "lucide-react"
+import { TaskGlyph } from "@/components/WeekStrip"
 import { Link, useSearchParams } from "react-router-dom"
 import { api, type DemoTask, type TaskPage } from "@/api/client"
 import { ErrorNotice, Loading } from "@/components/Status"
@@ -11,21 +12,13 @@ import { useAuth } from "@/features/session/AuthProvider"
 import { formatDate, TaskFacts, TaskStatus } from "./TaskFacts"
 import { useTaskRead } from "./useTaskRead"
 
-const categoryIcon = {
-  assignment: BookOpen, exam: ClipboardList, internship: BriefcaseBusiness,
-  event: CalendarDays, scholarship: GraduationCap,
-}
-
 function TaskCard({ task, search, inbox }: { task: DemoTask; search: string; inbox?: string }) {
   const path = "/tasks/" + task.id + search
   const source = task.sources[0]
-  const Icon = task.category ? categoryIcon[task.category] : ClipboardList
   return (
-    <Card className="flex flex-col stack:p-5">
+    <Card className="task-card flex flex-col stack:p-5">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground">
-          <Icon size={19} aria-hidden />
-        </span>
+        <TaskGlyph category={task.category} />
         <div className="min-w-0">
           <h2><Link className="hover:text-accent-foreground hover:underline" to={path}>{task.title}</Link></h2>
           <div className="mt-2"><TaskStatus task={task} /></div>
@@ -45,6 +38,7 @@ function TaskCard({ task, search, inbox }: { task: DemoTask; search: string; inb
 
 const categories = ["assignment", "exam", "internship", "event", "scholarship"]
 const progress = ["open", "completed", "dismissed"]
+const filterKeys = ["account_id", "category", "progress", "needs_review", "sort"]
 const options = (values: string[]) => values.map(value => [value, value[0].toUpperCase() + value.slice(1)])
 
 export function TasksPage() {
@@ -69,7 +63,7 @@ export function TasksPage() {
     return (
       <label className="grid min-w-0 gap-1 text-control font-semibold">
         {label}
-        <select className="min-h-11 w-full min-w-0 rounded-sm border border-input bg-card px-2 font-normal"
+        <select name={name} className="min-h-11 w-full min-w-0 rounded-sm border border-input bg-card px-2 font-normal"
           value={params.get(name) ?? ""} onChange={event => change(name, event.target.value)}>
           <option value="">{all}</option>
           {choices.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
@@ -79,6 +73,8 @@ export function TasksPage() {
   }
 
   const filtered = ["q", "account_id", "category", "progress", "needs_review", "offset"].some(name => params.has(name))
+  const filterCount = filterKeys.filter(name => params.has(name)).length
+  const [filtersOpen, setFiltersOpen] = useState(filterCount > 0)
   return (
     <>
       <div className="page-header">
@@ -90,8 +86,8 @@ export function TasksPage() {
         </div>
         <Button asChild variant="outline"><Link to="/reviews">Open review queue</Link></Button>
       </div>
-      <Card className="mb-5">
-        <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={event => {
+      <Card className="glass mb-5">
+        <form role="search" className="task-search flex flex-wrap items-end gap-3" onSubmit={event => {
           event.preventDefault()
           change("q", String(new FormData(event.currentTarget).get("q")).trim())
         }}>
@@ -101,9 +97,13 @@ export function TasksPage() {
               maxLength={100} defaultValue={params.get("q") ?? ""} />
           </label>
           <Button type="submit"><Search size={16} aria-hidden />Search</Button>
+          <Button variant="outline" type="button" aria-expanded={filtersOpen} aria-controls="task-filters"
+            onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={16} aria-hidden />Filters{filterCount ? " (" + filterCount + ")" : ""}
+          </Button>
           <Button type="reset" variant="secondary" onClick={() => setParams({})}>Clear filters</Button>
         </form>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1.6fr_1fr_1fr_1fr]">
+        <div id="task-filters" hidden={!filtersOpen} className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1.6fr_1fr_1fr_1fr]">
           {filter("category", "Category", "All categories", options(categories))}
           {filter("account_id", "Inbox", "All inboxes", inboxes.map(item => [item.id, item.email]))}
           {filter("progress", "Progress", "All progress", options(progress))}
@@ -127,7 +127,7 @@ export function TasksPage() {
         ) : (
           <section aria-label="Saved tasks" className="grid gap-4">
             <p role="status" className="text-control font-semibold text-muted-foreground">
-              Showing {data.offset + 1}–{data.offset + data.items.length} of {data.total} tasks
+              {data.total === 1 ? "1 task" : `Showing ${data.offset + 1}–${data.offset + data.items.length} of ${data.total} tasks`}
             </p>
             <div className="grid grid-cols-1 gap-4 min-[1160px]:grid-cols-2">
               {data.items.map(task => <TaskCard key={task.id} task={task} search={query ? "?" + query : ""}

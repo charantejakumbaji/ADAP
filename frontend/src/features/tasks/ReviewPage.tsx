@@ -166,7 +166,7 @@ export function ReviewPage() {
     const title = proposal ? entry.source.subject : entry.title
     const inbox = data?.inboxes.find(box => box.id === entry.account_id)
     return (
-      <Card key={entry.id}>
+      <Card key={entry.id} className="review-item">
         <p className="text-caption font-semibold text-muted-foreground">{inbox?.email} · {source?.is_demo ? "Synthetic email" : "Gmail"}</p>
         <h3>
           <button className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-item text-accent-foreground"

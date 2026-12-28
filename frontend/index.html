@@ -7,7 +7,7 @@
     <script>
       // Apply the saved preference before the page paints.
       try {
-        const theme = localStorage.getItem("adap-theme")
+        const theme = localStorage.getItem("adap-theme") ?? "light"
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme
       } catch {}
     </script>

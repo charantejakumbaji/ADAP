@@ -58,6 +58,7 @@ describe("stored demo tasks", () => {
     expect(screen.getByText("Needs review", { selector: "span" })).toBeVisible()
     fireEvent.change(screen.getByLabelText("Search saved tasks"), { target: { value: "scholarship" } })
     await user.click(screen.getByRole("button", { name: "Search" }))
+    await user.click(screen.getByRole("button", { name: "Filters" }))
     await user.selectOptions(screen.getByLabelText("Review"), "true")
     await user.click(await screen.findByRole("link", { name: task.title }))
     expect(await screen.findByText("Current task · Version 2")).toBeVisible()

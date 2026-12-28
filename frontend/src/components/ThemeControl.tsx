@@ -11,7 +11,7 @@ function readTheme(): Theme {
   return saved === "light" || saved === "dark" ? saved : "system"
 }
 
-export function ThemeControl() {
+export function ThemeControl({ compact = false }: { compact?: boolean }) {
   const [theme, setTheme] = useState<Theme>(readTheme)
   const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor
 
@@ -26,11 +26,11 @@ export function ThemeControl() {
   }, [theme])
 
   return (
-    <label className="relative inline-flex min-h-11 shrink-0 items-center rounded-sm bg-muted text-foreground">
-      <Icon aria-hidden size={16} className="pointer-events-none absolute left-2.5 text-muted-foreground" />
+    <label className={`theme-control ${compact ? "compact" : ""}`} title={`Color theme · ${theme}`}>
+      <Icon aria-hidden size={compact ? 19 : 16} />
       <select
         aria-label="Color theme"
-        className="min-h-11 w-full appearance-none rounded-sm bg-transparent pl-8 pr-7 text-caption font-semibold"
+        className={`min-h-11 cursor-pointer appearance-none rounded-full bg-transparent text-caption font-semibold ${compact ? "w-11 opacity-0" : "pl-9 pr-7"}`}
         value={theme}
         onChange={event => setTheme(event.currentTarget.value as Theme)}
       >
@@ -38,7 +38,7 @@ export function ThemeControl() {
         <option value="light">Light</option>
         <option value="dark">Dark</option>
       </select>
-      <ChevronDown aria-hidden size={14} className="pointer-events-none absolute right-2 text-muted-foreground" />
+      {!compact && <ChevronDown aria-hidden size={14} />}
     </label>
   )
 }

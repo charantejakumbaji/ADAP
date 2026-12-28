@@ -28,7 +28,7 @@ Open [ADAP AI](http://localhost:5173). Use `localhost` in the browser for both s
 
 ### Try the complete demo
 
-1. Choose **Demo login**. The synthetic profile is ready to use and the demo banner identifies the session.
+1. Choose **Try demo** on the home page or **Demo login** on the sign-in page. The synthetic profile is ready to use and the demo banner identifies the session.
 2. Open **Connected accounts**, select **Add demo inbox**, then **Sync now**. An existing demo inbox also needs a sync to pick up the new examples. The sample inbox has 27 messages, including two promotional and social examples skipped by default.
 3. Open **Tasks** after sync finishes. One fresh default demo inbox yields seven saved tasks. Open **Operating Systems assignment**, compare the quotes with **Original task fields**, then choose **Edit task** to try a correction.
 4. Open **Review**. A fresh demo starts with six flagged tasks and three proposed changes. Compare both sources before deciding. Use **Review later** when you cannot verify the facts. [Milestone 3 walkthrough](docs/milestone-3-preview.md#stage-374--human-review)

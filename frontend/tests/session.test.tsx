@@ -28,16 +28,115 @@ function open(path: string, handler: (route: string, options: RequestInit) => Re
   return fetch
 }
 
+describe("public home", () => {
+  it("walks through the example locally and starts a labelled demo only on request", async () => {
+    const fetch = open("/", route => {
+      if (route === "/demo/sessions") return Response.json({ ...signedIn, mode: "demo", email: null })
+    })
+    const user = userEvent.setup()
+    expect(await screen.findByRole("heading", { name: "Your semester, in focus." })).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Extract task" }))
+    expect(screen.getByRole("heading", { name: "Submit database project" })).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "View source" }))
+    expect(screen.getByText("18 March at 5 PM IST")).toBeVisible()
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/demo/sessions"))).toBe(false)
+    await user.click(screen.getByRole("button", { name: "Try demo" }))
+    expect(await screen.findByText("Demo mode")).toBeVisible()
+    expect(screen.getByLabelText("Workspace")).toBeInTheDocument()
+  })
+
+  it("switches sample days, updates the evidence and recovers from an empty day", async () => {
+    open("/")
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: /Operating Systems quiz/ }))
+    expect(screen.getByText("Prof. Arjun Das")).toBeVisible()
+    await user.click(screen.getByRole("button", { name: /Friday, 19 March/ }))
+    expect(screen.getByText("19 March at 2 PM IST")).toBeVisible()
+    await user.click(screen.getByRole("button", { name: /Sunday, 21 March/ }))
+    expect(screen.queryByRole("button", { name: "Extract task" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Back to Thursday" }))
+    expect(screen.getByText("18 March at 5 PM IST")).toBeVisible()
+  })
+
+  it("leaves the sample accessible without offering a disabled demo", async () => {
+    open("/", route => {
+      if (route === "/auth/config") return Response.json({ demo_enabled: false, google_enabled: false })
+    })
+    expect(await screen.findByRole("link", { name: "See how" })).toHaveAttribute("href", "#how-it-works")
+    expect(screen.queryByRole("button", { name: "Try demo" })).toBeNull()
+    await userEvent.click(screen.getAllByRole("link", { name: "Sign in" })[0])
+    expect(await screen.findByLabelText("Email address")).toBeVisible()
+  })
+})
+
 describe("authentication", () => {
+  it("highlights only upcoming open tasks without review flags and switches sorting", async () => {
+    const task = {
+      id: "future", title: "Next assignment", deadline_date: "2098-12-10", progress: "open",
+      deadline_state: "date_only", notice_state: "active", review_reasons: [],
+    }
+    const fetch = open("/", route => {
+      if (route === "/me") return Response.json(signedIn)
+      if (route === "/tasks") return Response.json({
+        total: 5, inboxes: [], items: [
+          { ...task, id: "past", deadline_date: "2001-01-01" },
+          { ...task, id: "cancelled", notice_state: "cancelled" },
+          { ...task, id: "done", progress: "completed" },
+          { ...task, id: "uncertain", review_reasons: ["deadline"] },
+          task,
+        ],
+      })
+    })
+    await screen.findByText("5 saved tasks")
+    expect(screen.getByRole("link", { name: "View task" })).toHaveAttribute("href", "/tasks/future")
+    await userEvent.click(screen.getByRole("button", { name: "Recent" }))
+    expect(screen.getByRole("button", { name: "Recent" })).toHaveAttribute("aria-pressed", "true")
+    expect(fetch.mock.calls.some(([url]) => url.includes("tasks?sort=created"))).toBe(true)
+  })
+
+  it("groups late UTC deadlines on the Indian calendar and clears a day selection", async () => {
+    const clock = vi.useFakeTimers({ toFake: ["Date"] })
+    clock.setSystemTime(new Date("2027-03-15T20:00:00Z"))
+    try {
+      open("/dashboard", route => {
+        if (route === "/me") return Response.json(signedIn)
+        if (route === "/tasks") return Response.json({
+          total: 1, items: [{
+            id: "overnight", title: "Lab report", deadline_at: "2027-03-15T21:30:00Z",
+            progress: "open", notice_state: "active", review_reasons: [],
+          }],
+        })
+      })
+      const user = userEvent.setup()
+      expect(await screen.findByRole("button", { name: /Tuesday, 16 March 2027, 1 task/ })).toHaveAttribute("aria-current", "date")
+      await user.click(screen.getByRole("button", { name: /Monday, 15 March/ }))
+      expect(screen.getByText("No deadlines to show for this day.")).toBeVisible()
+      await user.click(screen.getByRole("button", { name: "Next week" }))
+      expect(screen.getByRole("button", { name: /Monday, 22 March/ })).toBeVisible()
+      await user.click(screen.getByRole("button", { name: "Today" }))
+      expect(screen.getByRole("button", { name: /Tuesday, 16 March/ })).toHaveAttribute("aria-pressed", "true")
+      expect(screen.getByRole("link", { name: /Lab report/ })).toHaveAttribute("href", "/tasks/overnight")
+      await user.click(screen.getByRole("button", { name: "Clear date" }))
+      expect(screen.getByText("By deadline")).toBeVisible()
+    } finally {
+      clock.useRealTimers()
+    }
+  })
+
   it("shows saved task and review data in the dashboard", async () => {
-    open("/dashboard", route => {
+    const fetch = open("/dashboard", route => {
       if (route === "/me") return Response.json(signedIn)
       if (route === "/reviews/count") return Response.json({ total: 1 })
+      if (route === "/communications/sample") return Response.json({
+        subject: "Cloud computing", received_at: "2027-03-12T10:30:00Z",
+        sender: "Course office", quotes: ["Hand in your work by 18 March."],
+      })
       if (route === "/tasks") return Response.json({
         total: 1, limit: 4, offset: 0, inboxes: [],
         items: [{
           id: "notice-1", title: "Cloud computing assignment", deadline_date: "2027-03-18",
           deadline_state: "date_only", notice_state: "active", review_reasons: ["action"],
+          sources: [{ id: "sample", provider: "demo", model: "synthetic" }],
         }],
       })
     })
@@ -45,6 +144,13 @@ describe("authentication", () => {
     expect(await screen.findByRole("link", { name: /Cloud computing assignment/ })).toHaveAttribute("href", "/tasks/notice-1")
     expect(await screen.findByText("1 item needs your attention.")).toBeVisible()
     expect(screen.queryByText("No tasks yet")).toBeNull()
+    const source = screen.getByRole("button", { name: "Source email for Cloud computing assignment" })
+    expect(fetch.mock.calls.some(([url]) => url.includes("/communications/"))).toBe(false)
+    await userEvent.click(source)
+    expect(await screen.findByText("Hand in your work by 18 March.")).toBeVisible()
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/communications/sample?task_id=notice-1"))).toBe(true)
+    await userEvent.click(source)
+    expect(screen.queryByText("Verified quotes")).toBeNull()
   })
 
   it("carries the selected theme from sign-in into the workspace", async () => {

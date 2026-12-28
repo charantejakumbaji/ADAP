@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react"
-import { ArrowRight, ChevronRight, ClipboardCheck, FlaskConical, ShieldCheck } from "lucide-react"
+import { ArrowRight, ChevronRight, FlaskConical } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
-import { api, errorMessage, type AuthConfig, type Credentials } from "@/api/client"
-import notebooks from "@/assets/notebooks.svg"
+import { api, type Credentials } from "@/api/client"
 import { Brand } from "@/components/Brand"
 import { FormField } from "@/components/FormField"
 import { ErrorNotice } from "@/components/Status"
@@ -11,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useFormSubmit, type Validation } from "@/lib/useFormSubmit"
 import { useAuth } from "./AuthProvider"
+import { useSignInOptions } from "./useSignInOptions"
 
 function validateCredentials(form: FormData, register: boolean): Validation<Credentials> {
   const email = String(form.get("email")).trim()
@@ -27,55 +26,24 @@ function validateCredentials(form: FormData, register: boolean): Validation<Cred
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { signIn } = useAuth()
   const [params] = useSearchParams()
-  const [config, setConfig] = useState<AuthConfig>()
-  const [configError, setConfigError] = useState("")
-  const [demoError, setDemoError] = useState("")
-  const [demoPending, setDemoPending] = useState(false)
+  const { config, configError, loadOptions, tryDemo, demoError, demoPending } = useSignInOptions()
 
   const { form, onSubmit, errors, failure, submitting } = useFormSubmit(
     data => validateCredentials(data, register),
     async credentials => signIn(await api.signIn(register ? "register" : "login", credentials)),
   )
 
-  function loadOptions() {
-    setConfigError("")
-    api.config().then(setConfig).catch(error => setConfigError(errorMessage(error)))
-  }
-
-  useEffect(loadOptions, [])
-
-  async function tryDemo() {
-    setDemoError("")
-    setDemoPending(true)
-    try {
-      signIn(await api.demo())
-    } catch (error) {
-      setDemoError(errorMessage(error))
-      setDemoPending(false)
-    }
-  }
-
   const busy = submitting || demoPending
 
   return (
-    <>
-      <header className="flex min-h-15 items-center justify-between gap-2 border-b bg-card px-4 stack:min-h-17 stack:px-[clamp(24px,3.5vw,56px)]">
+    <div className="auth-view">
+      <div className="campus" aria-hidden="true" />
+      <header className="site-nav">
         <Brand />
         <ThemeControl />
       </header>
-      <main id="main" className="mx-auto grid w-full max-w-[1070px] px-4 py-6 stack:py-11 desktop:grid-cols-[1.06fr_1fr] desktop:items-stretch desktop:gap-5">
-        <aside className="relative isolate hidden min-h-132 flex-col justify-between overflow-hidden rounded-lg bg-hero p-8 text-hero-foreground desktop:flex">
-          <div className="relative">
-            <h2 className="max-w-[15ch] text-cover leading-heading">Keep college deadlines in view</h2>
-            <p className="mt-4 max-w-[32ch] text-hero-muted">Find assignments, events and opportunities in the notices you receive.</p>
-            <ul className="mt-6 space-y-3 text-control font-semibold">
-              <li className="flex items-center gap-2"><ShieldCheck size={18} aria-hidden className="text-hero-check" />Read-only Gmail connection</li>
-              <li className="flex items-center gap-2"><ClipboardCheck size={18} aria-hidden className="text-hero-check" />Source evidence for saved tasks</li>
-            </ul>
-          </div>
-          <img src={notebooks} alt="" className="mt-3 w-[min(75%,320px)] self-end" />
-        </aside>
-        <Card className="mx-auto w-full max-w-[480px] stack:p-8 desktop:m-0 desktop:max-w-none">
+      <main id="main" className="grid place-items-center px-4 py-7">
+        <Card className="mx-auto w-full max-w-[460px] stack:p-8">
           <h1>{register ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-3 text-muted-foreground">
             {register ? "Start with your student email. Gmail access is a separate step." : "Sign in to your student workspace."}
@@ -136,6 +104,6 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           </p>
         </Card>
       </main>
-    </>
+    </div>
   )
 }
