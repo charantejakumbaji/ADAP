@@ -162,16 +162,52 @@ describe("authentication", () => {
     try {
       expect(await screen.findByRole("button", { name: "Settings" })).toBeVisible()
       expect(screen.queryByRole("button", { name: /^(Light|Dark) mode$/ })).toBeNull()
-      expect(document.documentElement.dataset.theme).toBe("dark")
+      await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"))
       await user.click(await screen.findByRole("button", { name: "Demo login" }))
-      expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeVisible()
-      expect(screen.getByRole("button", { name: "Settings" })).toBeVisible()
+      await waitFor(() => expect(screen.getByRole("heading", { name: "Dashboard" })).toHaveFocus())
+      expect(screen.queryByRole("button", { name: "Settings" })).toBeNull()
+      const profile = screen.getByRole("button", { name: "Profile menu for Demo student" })
+      await user.click(profile)
+      const dialog = document.querySelector<HTMLDialogElement>(".theme-settings")!
+      dialog.showModal = () => { dialog.open = true }
+      await user.click(screen.getByRole("button", { name: "Settings" }))
+      expect(profile).toHaveAttribute("aria-expanded", "false")
+      expect(screen.getByRole("radio", { name: "Dark" })).toBeChecked()
       expect(screen.queryByRole("button", { name: /^(Light|Dark) mode$/ })).toBeNull()
       expect(document.documentElement.dataset.theme).toBe("dark")
     } finally {
       localStorage.removeItem("adap-theme")
       delete document.documentElement.dataset.theme
     }
+  })
+
+  it("keeps account actions in the profile menu, including in the collapsed sidebar", async () => {
+    open("/dashboard", route => {
+      if (route === "/me") return Response.json(signedIn)
+      if (route === "/me/profile") return Response.json({}, { status: 404 })
+    })
+    const user = userEvent.setup()
+    const profile = await screen.findByRole("button", { name: "Profile menu for student" })
+    expect(profile).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByRole("link", { name: "Student profile" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull()
+    await user.click(profile)
+    const options = within(screen.getByRole("group", { name: "Account options" }))
+    expect(options.getByText(signedIn.email!)).toBeVisible()
+    await user.keyboard("{ArrowDown}")
+    expect(options.getByRole("link", { name: "Student profile" })).toHaveFocus()
+    await user.keyboard("{ArrowDown}")
+    expect(options.getByRole("button", { name: "Settings" })).toHaveFocus()
+    await user.keyboard("{Escape}")
+    expect(profile).toHaveFocus()
+    expect(profile).toHaveAttribute("aria-expanded", "false")
+    await user.click(profile)
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(profile).toHaveAttribute("aria-expanded", "false")
+    await user.click(profile)
+    await user.click(screen.getByRole("link", { name: "Student profile" }))
+    expect(await screen.findByRole("heading", { name: "Student profile" })).toBeVisible()
+    expect(profile).toHaveAttribute("aria-expanded", "false")
   })
 
   it("offers Light, Dark and System only inside Personalization", async () => {
@@ -278,6 +314,8 @@ describe("authentication", () => {
     await user.click(await screen.findByRole("button", { name: "Demo login" }))
     expect(await screen.findByText("Demo mode")).toBeVisible()
     expect(screen.getByText("Synthetic emails")).toBeVisible()
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Dashboard" })).toHaveFocus())
+    await user.click(screen.getByRole("button", { name: /Profile menu/ }))
     await user.click(screen.getByRole("button", { name: "Sign out" }))
     expect(await screen.findByText("Welcome back")).toBeVisible()
     expect(screen.queryByText("Demo mode")).toBeNull()
@@ -289,6 +327,8 @@ describe("authentication", () => {
       if (route === "/me/profile") return Response.json({}, { status: 404 })
     })
     expect(await screen.findByLabelText("College")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: /Profile menu/ }))
+    expect(screen.getByRole("link", { name: "Student profile" })).toHaveAttribute("href", "/profile/setup")
     expect(fetch.mock.calls.filter(([url]) => url.endsWith("/auth/refresh"))).toHaveLength(1)
     expect(screen.queryByText("No tasks yet")).toBeNull()
   })

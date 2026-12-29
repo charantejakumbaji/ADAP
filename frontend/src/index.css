@@ -6,6 +6,7 @@
   color-scheme: light dark;
   --background: light-dark(#faf9f5, #262624);
   --foreground: light-dark(#242320, #f1f0ea);
+  --link: light-dark(#141413, #faf9f5);
   --card: light-dark(#fff, #30302e);
   --muted: light-dark(#f0eee6, #393936);
   --muted-foreground: light-dark(#5f5e57, #c1c0b8);
@@ -77,6 +78,7 @@
   --text-cover: clamp(1.875rem, 4vw, 3rem);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-link: var(--link);
   --color-card: var(--card);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);

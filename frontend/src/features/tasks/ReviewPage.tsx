@@ -21,7 +21,7 @@ function CurrentNotice({ task }: { task: DemoTask }) {
   return (
     <div className="min-w-0 space-y-2">
       <h3>Current task · Version {task.version}</h3>
-      <Link className="font-semibold text-accent-foreground underline" to={"/tasks/" + task.id + "?from=reviews"}>{task.title}</Link>
+      <Link className="font-semibold text-link underline underline-offset-4" to={"/tasks/" + task.id + "?from=reviews"}>{task.title}</Link>
       <p>{task.action ?? "Action unclear"} · {due ? "Due " + formatDate(due) : "Deadline unclear"}</p>
       {source && <SourceEvidence source={source} taskId={task.id} />}
     </div>
@@ -196,7 +196,7 @@ export function ReviewPage() {
         <Button asChild variant="outline"><Link to="/tasks">View all tasks</Link></Button>
       </div>
       {result && <p role="status" className="mb-4 rounded-sm bg-success-soft p-3 text-success">
-        {result.message} {result.taskId && <Link className="font-semibold underline" to={"/tasks/" + result.taskId + "?from=reviews"}>View task</Link>}
+        {result.message} {result.taskId && <Link className="font-semibold text-link underline underline-offset-4" to={"/tasks/" + result.taskId + "?from=reviews"}>View task</Link>}
       </p>}
       {error ? <ErrorNotice message={error} retry={retry} />
         : !data ? <Loading label="Loading review queue…" />

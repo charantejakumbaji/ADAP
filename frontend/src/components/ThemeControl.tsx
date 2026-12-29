@@ -69,13 +69,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function SettingsButton({ sidebar = false }: { sidebar?: boolean }) {
+export function useOpenSettings() {
   const openSettings = useContext(SettingsContext)
   if (!openSettings) throw new Error("Missing ThemeProvider")
+  return openSettings
+}
+
+export function SettingsButton() {
+  const openSettings = useOpenSettings()
   return (
-    <button type="button" className={sidebar ? "rail-link" : "settings-button"} aria-label="Settings"
+    <button type="button" className="settings-button" aria-label="Settings"
       aria-haspopup="dialog" title="Settings" onClick={openSettings}>
-      <Settings size={18} aria-hidden />{sidebar && <span>Settings</span>}
+      <Settings size={18} aria-hidden />
     </button>
   )
 }

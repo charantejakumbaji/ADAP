@@ -6,9 +6,11 @@
 
 The React app opens at `/` with an illustrated introduction and the choice to try a demo or register with email. **Sample planner** opens the interactive example on the same page. Choose a day and a task to compare the deadline with its source sentence. The preview runs locally with sample text and needs no mailbox. **Try demo** starts an isolated session when enabled. **Sign in** opens `/login`. A returning student with an active session goes straight to the dashboard or profile setup.
 
-The first visit uses light mode. Open **Settings → Personalization** from the gear on the public pages or the sidebar in the workspace to choose Light, Dark or System. System follows the device’s appearance until you choose a manual mode. The browser remembers the preference on this device.
+The first visit uses light mode. On public pages, use the settings gear. In the workspace, select the avatar at the bottom of the sidebar to open **Student profile**, **Settings** or **Sign out**. The same menu is available in the collapsed sidebar and mobile drawer. Escape dismisses the profile menu.
 
-The ADAP AI wordmark is text only. Use warm ivory in light mode and charcoal in dark mode, with clay accents for selections and keyboard focus. Source Serif 4 sets display headings and quotes. Inter sets controls and body copy. The fonts and [paper flight illustration](../../frontend/src/assets/paper-flight.webp) are served locally. Reduced motion removes the entrance animations.
+Open **Settings → Personalization** to choose Light, Dark or System. System follows the device’s appearance until you choose a manual mode. The browser remembers the preference on this device.
+
+The ADAP AI wordmark is text only. Use warm ivory in light mode and charcoal in dark mode, with clay accents for selections and keyboard focus. Text links such as **View all tasks** use near-black (`#141413`) in light mode and warm white (`#faf9f5`) in dark mode. Keep arrows and underlines as navigation cues. Source Serif 4 sets display headings and quotes. Inter sets controls and body copy. The fonts and [paper flight illustration](../../frontend/src/assets/paper-flight.webp) are served locally. Reduced motion removes the entrance animations.
 
 The [Claude website](https://claude.com/) informed the split introduction and the emphasis on type. The palette draws on [Anthropic’s public color guidance](https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md). ADAP AI uses its own artwork and open fonts.
 

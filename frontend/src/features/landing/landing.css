@@ -22,7 +22,7 @@
   font-weight: 470;
 }
 .site-nav nav { gap: clamp(24px, 2.55vw, 44px) }
-.site-nav nav a, .sign-in { padding-block: 12px }
+.site-nav nav a, .sign-in { padding-block: 12px; color: var(--link) }
 .site-nav nav a:hover, .sign-in:hover, .start-panel p a { text-decoration: underline; text-underline-offset: .2em }
 .nav-actions { gap: 1.25rem }
 #menu-trigger { display: none }
@@ -83,8 +83,8 @@
 .or-rule { display: flex; align-items: center; gap: 1.1rem; font-size: .86rem; color: var(--muted-foreground); margin-block: .9rem }
 .or-rule::before, .or-rule::after { content: ""; flex: 1; height: 1px; background: var(--border) }
 .start-panel p { margin-top: 1.25rem; font-size: .87rem; color: var(--muted-foreground) }
-.start-panel p a { color: var(--foreground); font-weight: 490 }
-.start-panel p a:hover { color: var(--clay-ink) }
+.start-panel p a { color: var(--link); font-weight: 490 }
+.start-panel p a:hover { text-decoration-thickness: 2px }
 .start-panel [role=alert] { margin-top: 1rem; text-align: left }
 .auth-view main { min-height: calc(100svh - 86px); padding-bottom: 5rem }
 .auth-view [data-slot=card] { max-width: 450px; padding: 2rem }

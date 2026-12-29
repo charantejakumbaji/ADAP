@@ -20,7 +20,7 @@ function TaskCard({ task, search, inbox }: { task: DemoTask; search: string; inb
       <div className="flex min-w-0 items-start gap-3">
         <TaskGlyph category={task.category} />
         <div className="min-w-0">
-          <h2><Link className="hover:text-accent-foreground hover:underline" to={path}>{task.title}</Link></h2>
+          <h2><Link className="text-link underline-offset-4 hover:underline" to={path}>{task.title}</Link></h2>
           <div className="mt-2"><TaskStatus task={task} /></div>
         </div>
       </div>

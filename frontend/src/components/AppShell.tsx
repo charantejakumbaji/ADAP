@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   BookOpen, BriefcaseBusiness, CalendarDays, ClipboardCheck, FileText, GraduationCap, House, Inbox,
-  ListChecks, LogOut, Menu, PanelLeft, Search, UserRound, X,
+  ListChecks, Menu, PanelLeft, Search, X,
 } from "lucide-react"
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom"
 import { api, errorMessage } from "@/api/client"
 import { Brand, DemoBanner } from "@/components/Brand"
+import { ProfileMenu } from "@/components/ProfileMenu"
 import { ErrorNotice } from "@/components/Status"
-import { SettingsButton } from "@/components/ThemeControl"
 import { useAuth } from "@/features/session/AuthProvider"
 import "./workspace.css"
 
@@ -79,7 +79,6 @@ export function AppShell() {
   if (!session) return null
   const demo = session.mode === "demo"
   const reviewLabel = count ? "Review, " + count + " pending" : "Review"
-  const profilePath = session.profile_complete ? "/profile/edit" : "/profile/setup"
 
   async function logout() {
     setFailure("")
@@ -132,20 +131,8 @@ export function AppShell() {
             </div>}
           </>}
         </nav>
-        <div className="rail-footer">
-          <SettingsButton sidebar />
-          <NavLink className="rail-link" title="Student profile" to={profilePath} onClick={() => {
-            if (mobile) drawer.current?.close()
-          }}>
-            <UserRound size={18} aria-hidden /><span>Student profile</span>
-          </NavLink>
-          <button className="rail-link" title="Sign out" onClick={() => {
-            if (mobile) drawer.current?.close()
-            void logout()
-          }} disabled={pending} aria-label={pending ? "Signing out…" : "Sign out"}>
-            <LogOut size={18} aria-hidden /><span>{pending ? "Signing out…" : "Sign out"}</span>
-          </button>
-        </div>
+        <ProfileMenu compact={compact} pending={pending} onSignOut={logout}
+          closeDrawer={mobile ? () => drawer.current?.close() : undefined} />
       </>
     )
   }

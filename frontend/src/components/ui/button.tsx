@@ -12,7 +12,7 @@ const buttonVariants = cva(
         outline: "border border-input bg-card hover:bg-muted",
         secondary: "bg-accent text-accent-foreground hover:bg-accent-hover",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
-        link: "px-0 text-accent-foreground underline-offset-4 hover:underline",
+        link: "px-0 text-link underline-offset-4 hover:underline",
       },
     },
     defaultVariants: { variant: "default" },
