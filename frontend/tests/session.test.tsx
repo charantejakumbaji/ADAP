@@ -153,35 +153,34 @@ describe("authentication", () => {
     expect(screen.queryByText("Verified quotes")).toBeNull()
   })
 
-  it("offers only Light and Dark in the header and carries that choice into the workspace", async () => {
+  it("keeps theme controls out of the headers and carries the saved choice into the workspace", async () => {
+    localStorage.setItem("adap-theme", "dark")
     open("/login", route => {
       if (route === "/demo/sessions") return Response.json({ ...signedIn, mode: "demo", email: null })
     })
     const user = userEvent.setup()
     try {
-      const quick = within(await screen.findByRole("group", { name: "Color theme" }))
-      expect(quick.getAllByRole("button")).toHaveLength(2)
-      expect(quick.getByRole("button", { name: "Light mode" })).toHaveAttribute("aria-pressed", "true")
-      await user.click(quick.getByRole("button", { name: "Dark mode" }))
+      expect(await screen.findByRole("button", { name: "Settings" })).toBeVisible()
+      expect(screen.queryByRole("button", { name: /^(Light|Dark) mode$/ })).toBeNull()
       expect(document.documentElement.dataset.theme).toBe("dark")
-      expect(localStorage.getItem("adap-theme")).toBe("dark")
-      await user.click(screen.getByRole("button", { name: "Demo login" }))
+      await user.click(await screen.findByRole("button", { name: "Demo login" }))
       expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeVisible()
-      expect(screen.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "true")
-      await user.click(screen.getByRole("button", { name: "Light mode" }))
-      expect(localStorage.getItem("adap-theme")).toBe("light")
+      expect(screen.getByRole("button", { name: "Settings" })).toBeVisible()
+      expect(screen.queryByRole("button", { name: /^(Light|Dark) mode$/ })).toBeNull()
+      expect(document.documentElement.dataset.theme).toBe("dark")
     } finally {
       localStorage.removeItem("adap-theme")
       delete document.documentElement.dataset.theme
     }
   })
 
-  it("keeps System in Settings and allows overriding it from the header", async () => {
+  it("offers Light, Dark and System only inside Personalization", async () => {
     const user = userEvent.setup()
     localStorage.setItem("adap-theme", "dark")
     try {
       open("/")
       const trigger = await screen.findByRole("button", { name: "Settings" })
+      expect(screen.queryByRole("button", { name: /^(Light|Dark) mode$/ })).toBeNull()
       // jsdom lacks the native modal methods.
       const dialog = screen.getByRole("dialog", { hidden: true }) as HTMLDialogElement
       dialog.showModal = () => { dialog.open = true }
@@ -195,7 +194,9 @@ describe("authentication", () => {
       expect(localStorage.getItem("adap-theme")).toBe("system")
       expect(document.documentElement).not.toHaveAttribute("data-theme")
       await user.click(screen.getByRole("button", { name: "Close settings" }))
-      await user.click(screen.getByRole("button", { name: "Light mode" }))
+      await user.click(trigger)
+      expect(settings.getByRole("radio", { name: "System" })).toBeChecked()
+      await user.click(settings.getByRole("radio", { name: "Light" }))
       expect(localStorage.getItem("adap-theme")).toBe("light")
       expect(document.documentElement.dataset.theme).toBe("light")
     } finally {

@@ -51,7 +51,7 @@
   gap: .5rem;
   background: var(--background);
 }
-.workspace-header .theme-control { margin-left: auto }
+.workspace-header:has(.mobile-brand) { display: none }
 .workspace-header .demo-label { font-size: .78rem; padding: .38rem .72rem }
 .menu-open, .mobile-brand { display: none }
 .workspace dialog { background: var(--card); color: var(--foreground); border: none; padding: 0 }
@@ -188,8 +188,8 @@ body:has(.workspace dialog[open]) { overflow: hidden }
 
 @media (max-width: 1059px) {
   .workspace, .workspace.compact-rail { grid-template-columns: minmax(0, 1fr) }
-  .workspace-header { justify-content: space-between; min-height: 58px; padding: .4rem .7rem; border-bottom: 1px solid var(--border) }
-  .workspace-header .theme-control { margin-left: 0 }
+  .workspace-header { min-height: 58px; padding: .4rem .7rem; border-bottom: 1px solid var(--border) }
+  .workspace-header:has(.mobile-brand) { display: flex }
   .desktop-rail { display: none }
   .mobile-brand, .menu-open { display: flex }
   .workspace-content { width: 94% }
@@ -208,8 +208,5 @@ body:has(.workspace dialog[open]) { overflow: hidden }
   .task-search label, .task-search button[type=reset] { grid-column: 1 / -1 }
   .task-search button { padding-inline: .4rem }
   .task-search button[type=reset] { background: transparent; color: var(--primary) }
-}
-@media (max-width: 22rem) {
-  .workspace-header .demo-label svg { display: none }
 }
 @media (max-height: 540px) { .rail-top { margin-bottom: .4rem } }

@@ -4,7 +4,7 @@ import { api, type Credentials } from "@/api/client"
 import { Brand } from "@/components/Brand"
 import { FormField } from "@/components/FormField"
 import { ErrorNotice } from "@/components/Status"
-import { ThemeControl } from "@/components/ThemeControl"
+import { SettingsButton } from "@/components/ThemeControl"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useFormSubmit, type Validation } from "@/lib/useFormSubmit"
@@ -39,7 +39,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     <div className="auth-view">
       <header className="site-nav">
         <Brand />
-        <ThemeControl withSettings />
+        <SettingsButton />
       </header>
       <main id="main" className="grid place-items-center px-4 py-7">
         <Card className="mx-auto w-full max-w-[460px] stack:p-8">

@@ -7,7 +7,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } fro
 import { api, errorMessage } from "@/api/client"
 import { Brand, DemoBanner } from "@/components/Brand"
 import { ErrorNotice } from "@/components/Status"
-import { SettingsButton, ThemeControl } from "@/components/ThemeControl"
+import { SettingsButton } from "@/components/ThemeControl"
 import { useAuth } from "@/features/session/AuthProvider"
 import "./workspace.css"
 
@@ -164,7 +164,6 @@ export function AppShell() {
             <Menu size={20} aria-hidden />
           </button>
           {demo ? <DemoBanner /> : <div className="mobile-brand"><Brand /></div>}
-          <ThemeControl />
         </header>
         <main id="main" className="workspace-content">
           {failure && <div className="mb-4"><ErrorNotice message={failure} /></div>}

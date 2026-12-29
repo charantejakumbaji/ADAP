@@ -1,17 +1,4 @@
-.theme-control, .theme-switch {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-}
-.theme-control { gap: .4rem }
-.theme-switch {
-  padding: 3px;
-  gap: 2px;
-  border: 1px solid var(--border);
-  background: var(--muted);
-  border-radius: .82rem;
-}
-.theme-control button, .theme-settings header button {
+.settings-button, .theme-settings header button {
   display: grid;
   place-items: center;
   color: var(--muted-foreground);
@@ -20,17 +7,10 @@
   height: 40px;
   transition: color .15s, background-color .15s;
 }
-.theme-switch button { width: 36px; height: 32px }
-.theme-control button:hover, .theme-settings header button:hover {
+.settings-button:hover, .theme-settings header button:hover {
   color: var(--foreground);
   background: var(--secondary);
 }
-.theme-switch button[aria-pressed=true] {
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: 0 1px 4px #14141320, 0 0 0 1px var(--border);
-}
-.theme-control button:focus-visible { position: relative; z-index: 1 }
 body:has(.theme-settings[open]) { overflow: hidden }
 .theme-settings {
   width: min(492px, 94vw);
@@ -101,6 +81,4 @@ body:has(.theme-settings[open]) { overflow: hidden }
   .theme-settings fieldset { margin-inline: 1rem }
   .theme-options { gap: .65rem }
   .theme-options label { gap: .6rem .25rem; font-size: .82rem }
-  .theme-control { gap: .1rem }
-  .theme-switch button { width: 32px }
 }

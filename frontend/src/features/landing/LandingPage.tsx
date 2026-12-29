@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowDown, ArrowRight, ChevronDown, Mail, Menu, Play, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { Brand } from "@/components/Brand"
-import { ThemeControl } from "@/components/ThemeControl"
+import { SettingsButton } from "@/components/ThemeControl"
 import { ErrorNotice } from "@/components/Status"
 import { useSignInOptions } from "@/features/session/useSignInOptions"
 import { PlannerPreview } from "./PlannerPreview"
@@ -46,7 +46,7 @@ function Header() {
         <a href="#faq">FAQ</a>
       </nav>
       <div className="nav-actions">
-        <ThemeControl withSettings />
+        <SettingsButton />
         <Link to="/login" className="sign-in">Sign in</Link>
         <Link to="/register" className="site-button primary-cta">Get started</Link>
         <button ref={trigger} id="menu-trigger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu}

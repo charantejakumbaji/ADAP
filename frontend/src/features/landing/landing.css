@@ -201,7 +201,7 @@
   .sample-list button { gap: .55rem; font-size: .87rem }
   .steps ol { gap: 2rem }
 }
-@media (max-width: 61rem) {
+@media (max-width: 57rem) {
   .site-nav { min-height: 72px }
   .site-nav nav { display: none }
   .site-nav nav.expanded {
@@ -256,11 +256,4 @@
   .sample-list button { gap: .4rem; font-size: .84rem }
   .sample-list button > span:nth-last-child(2), .preview-head > span { font-size: .73rem }
   .preview-head > span svg { display: none }
-}
-@media (max-width: 22rem) {
-  .site-nav { width: 96% }
-  .site-nav .brand { font-size: 1.25rem }
-  .nav-actions { gap: .1rem }
-  .nav-actions .sign-in { padding-inline: .2rem; white-space: nowrap }
-  .nav-actions .settings-button { width: 36px }
 }
