@@ -1,19 +1,67 @@
-import { useCallback, useEffect, useState } from "react"
-import { ChevronRight, ClipboardCheck, ClipboardList, LayoutDashboard, Link2, LogOut, UserRound } from "lucide-react"
-import { Link, NavLink, Outlet, useLocation, useOutletContext } from "react-router-dom"
+import { useCallback, useEffect, useRef, useState } from "react"
+import {
+  BookOpen, BriefcaseBusiness, CalendarDays, ClipboardCheck, FileText, GraduationCap, House, Inbox,
+  ListChecks, Menu, PanelLeft, Search, X,
+} from "lucide-react"
+import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom"
 import { api, errorMessage } from "@/api/client"
 import { Brand, DemoBanner } from "@/components/Brand"
+import { ProfileMenu } from "@/components/ProfileMenu"
 import { ErrorNotice } from "@/components/Status"
-import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/session/AuthProvider"
+import "./workspace.css"
+
+type WorkspaceData = { refreshReviews: () => void; reviewCount?: number }
 
 export function useRefreshReviews() {
-  return useOutletContext<() => void>()
+  return useOutletContext<WorkspaceData>().refreshReviews
 }
+
+export function useReviewCount() {
+  return useOutletContext<WorkspaceData>().reviewCount
+}
+
+const categories = [
+  { key: "assignment", name: "Assignments", Icon: BookOpen },
+  { key: "exam", name: "Exams", Icon: FileText },
+  { key: "internship", name: "Internships", Icon: BriefcaseBusiness },
+  { key: "scholarship", name: "Scholarships", Icon: GraduationCap },
+  { key: "event", name: "Events", Icon: CalendarDays },
+]
 
 export function AppShell() {
   const { session, signOut, authenticated } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const [collapsed, setCollapsed] = useState(false)
+  const drawer = useRef<HTMLDialogElement>(null)
+  const searchDialog = useRef<HTMLDialogElement>(null)
+  const searchField = useRef<HTMLInputElement>(null)
+  const selectedCategory = pathname === "/tasks" && new URLSearchParams(search).get("category")
+
+  const openSearch = useCallback(() => {
+    if (drawer.current?.open) drawer.current.close()
+    searchDialog.current?.showModal()
+    searchField.current?.select()
+  }, [])
+
+  useEffect(() => {
+    if (!session?.profile_complete) return
+    function shortcut(event: KeyboardEvent) {
+      if (document.querySelector(".theme-settings[open]")) return
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        openSearch()
+      }
+    }
+    window.addEventListener("keydown", shortcut)
+    return () => window.removeEventListener("keydown", shortcut)
+  }, [session?.profile_complete, openSearch])
+
+  useEffect(() => {
+    if (drawer.current?.open) drawer.current.close()
+    if (searchDialog.current?.open) searchDialog.current.close()
+  }, [pathname, search])
   const [count, setCount] = useState<number>()
   const [attempt, setAttempt] = useState(0)
   const refresh = useCallback(() => setAttempt(value => value + 1), [])
@@ -31,7 +79,6 @@ export function AppShell() {
   if (!session) return null
   const demo = session.mode === "demo"
   const reviewLabel = count ? "Review, " + count + " pending" : "Review"
-  const profilePath = session.profile_complete ? "/profile/edit" : "/profile/setup"
 
   async function logout() {
     setFailure("")
@@ -44,76 +91,93 @@ export function AppShell() {
     }
   }
 
-  return (
-    <div className="desktop:pl-sidebar">
-      <aside className="fixed inset-y-0 left-0 hidden w-sidebar flex-col overflow-y-auto border-r bg-sidebar px-3.5 pt-6 pb-4 desktop:flex">
-        <div className="mx-3 mb-3"><Brand /></div>
-        <nav aria-label="Workspace" className="mt-7 space-y-1">
-          <p className="mx-3 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Workspace</p>
-          {session.profile_complete && (
-            <>
-              <NavLink className="side-link" to="/dashboard">
-                <LayoutDashboard aria-hidden size={19} />Dashboard
-              </NavLink>
-              <NavLink className="side-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>
-              <NavLink className="side-link" to="/reviews" aria-label={reviewLabel}>
-                <ClipboardCheck aria-hidden size={19} />Review
-                {!!count && <span className="ml-auto rounded-full bg-warning-soft px-2 text-caption text-warning">{count}</span>}
-              </NavLink>
-              <p className="mx-3 mt-5 mb-2.5 text-eyebrow font-bold tracking-eyebrow text-muted-foreground uppercase">Account</p>
-              <NavLink className="side-link" to="/accounts">
-                <Link2 aria-hidden size={19} />Connected accounts
-              </NavLink>
-            </>
-          )}
-          <NavLink className="side-link" to={profilePath}>
-            <UserRound aria-hidden size={19} />Student profile
-          </NavLink>
-        </nav>
-        <Link to={profilePath} className="mt-auto flex items-center gap-2.5 rounded-sm p-2.5 hover:bg-background">
-          <span className="grid size-9 shrink-0 place-content-center rounded-full bg-hero text-hero-foreground">
-            <UserRound aria-hidden size={18} />
-          </span>
-          <span className="min-w-0 grow text-control font-semibold">
-            {demo ? "Demo student" : "Student account"}
-            <span className="block truncate text-caption font-normal text-muted-foreground">
-              {session.email ?? "Synthetic profile"}
-            </span>
-          </span>
-          <ChevronRight size={16} aria-hidden />
-        </Link>
-      </aside>
-
-      <header className="sticky top-0 z-10 flex min-h-15 flex-wrap items-center justify-between gap-1 border-b bg-card px-3.5 py-2 stack:min-h-17 stack:px-[clamp(24px,3.5vw,56px)]">
-        {demo ? <DemoBanner /> : (
-          <>
-            <div className="desktop:hidden"><Brand /></div>
-            <span className="hidden text-control font-medium text-muted-foreground desktop:block">Student workspace</span>
-          </>
-        )}
-        <Button type="button" variant="ghost" className="px-2" onClick={logout} disabled={pending}>
-          <LogOut size={17} aria-hidden />{pending ? "Signing out…" : "Sign out"}
-        </Button>
-      </header>
-
-      <main id="main" className="mx-auto max-w-[1400px] px-4 pt-6 pb-28 stack:px-[clamp(24px,3.5vw,56px)] stack:pt-8 desktop:pb-12">
-        {failure && <div className="mb-4"><ErrorNotice message={failure} /></div>}
-        <Outlet context={refresh} />
-      </main>
-
-      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card pb-[env(safe-area-inset-bottom)] desktop:hidden">
-        {session.profile_complete && (
-          <>
-            <NavLink className="bottom-link" to="/dashboard"><LayoutDashboard aria-hidden size={19} />Home</NavLink>
-            <NavLink className="bottom-link" to="/tasks"><ClipboardList aria-hidden size={19} />Tasks</NavLink>
-            <NavLink className="bottom-link" to="/reviews" aria-label={reviewLabel}>
-              <ClipboardCheck aria-hidden size={19} /><span>Review{count ? " " + count : ""}</span>
+  function sidebar(mobile: boolean) {
+    const compact = collapsed && !mobile
+    return (
+      <>
+        <div className="rail-top">
+          {!compact && <Brand />}
+          {mobile ?
+            <button className="icon-button" aria-label="Close menu" onClick={() => drawer.current?.close()}><X size={19} aria-hidden /></button> :
+            <button className="icon-button" aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!compact} onClick={() => setCollapsed(!collapsed)}><PanelLeft size={19} aria-hidden /></button>}
+        </div>
+        <nav aria-label={mobile ? "Mobile" : "Workspace"} onClick={event => {
+          if (mobile && (event.target as Element).closest("a")) drawer.current?.close()
+        }}>
+          {session?.profile_complete && <>
+            <button className="rail-link" title="Search tasks" onClick={openSearch}>
+              <Search size={18} aria-hidden /><span>Search tasks</span><kbd>Ctrl K</kbd>
+            </button>
+            <NavLink className="rail-link" title="Dashboard" to="/dashboard">
+              <House size={18} aria-hidden /><span>Dashboard</span>
             </NavLink>
-            <NavLink className="bottom-link" to="/accounts"><Link2 aria-hidden size={19} />Accounts</NavLink>
-          </>
-        )}
-        <NavLink className="bottom-link" to={profilePath}><UserRound aria-hidden size={19} />Profile</NavLink>
-      </nav>
+            <NavLink className="rail-link" title="Tasks" to="/tasks" aria-current={selectedCategory ? false : "page"}>
+              <ListChecks size={18} aria-hidden /><span>Tasks</span>
+            </NavLink>
+            <NavLink className="rail-link" title="Review" to="/reviews" aria-label={reviewLabel}>
+              <ClipboardCheck size={18} aria-hidden /><span>Review</span>
+              {!!count && <span className="review-count">{count}</span>}
+            </NavLink>
+            <NavLink className="rail-link" title="Connected accounts" to="/accounts">
+              <Inbox size={18} aria-hidden /><span>Connected accounts</span>
+            </NavLink>
+            {!compact && <div className="rail-group">
+              <h2>Categories</h2>
+              {categories.map(({ key, name, Icon }) => (
+                <Link key={key} className="rail-link" aria-current={selectedCategory === key ? "page" : undefined}
+                  to={"/tasks?category=" + key}><Icon size={17} aria-hidden />{name}</Link>
+              ))}
+            </div>}
+          </>}
+        </nav>
+        <ProfileMenu compact={compact} pending={pending} onSignOut={logout}
+          closeDrawer={mobile ? () => drawer.current?.close() : undefined} />
+      </>
+    )
+  }
+
+  return (
+    <div className={collapsed ? "workspace compact-rail" : "workspace"}>
+      <aside className="rail desktop-rail">{sidebar(false)}</aside>
+      <dialog className="drawer" ref={drawer} aria-label="Navigation" onClick={event => {
+        if (event.target === event.currentTarget) drawer.current?.close()
+      }}>
+        <div className="rail">{sidebar(true)}</div>
+      </dialog>
+      <div className="workspace-body">
+        <header className="workspace-header">
+          <button className="icon-button menu-open" onClick={() => drawer.current?.showModal()} aria-label="Open menu">
+            <Menu size={20} aria-hidden />
+          </button>
+          {demo ? <DemoBanner /> : <div className="mobile-brand"><Brand /></div>}
+        </header>
+        <main id="main" className="workspace-content">
+          {failure && <div className="mb-4"><ErrorNotice message={failure} /></div>}
+          <Outlet context={{ refreshReviews: refresh, reviewCount: count } satisfies WorkspaceData} />
+        </main>
+      </div>
+      {session.profile_complete && (
+        <dialog className="search-dialog" ref={searchDialog} aria-label="Find saved tasks" onClick={event => {
+          if (event.target === event.currentTarget) searchDialog.current?.close()
+        }}>
+          <form role="search" onSubmit={event => {
+            event.preventDefault()
+            const query = searchField.current?.value.trim()
+            searchDialog.current?.close()
+            navigate(query ? "/tasks?q=" + encodeURIComponent(query) : "/tasks")
+          }}>
+            <div>
+              <Search size={21} aria-hidden />
+              <input type="search" aria-label="Find a task" ref={searchField} placeholder="Search by title or action" maxLength={100} />
+              <button type="button" className="icon-button" aria-label="Close search" onClick={() => searchDialog.current?.close()}>
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+            <button type="submit">Search saved tasks <span>Enter ↵</span></button>
+          </form>
+        </dialog>
+      )}
     </div>
   )
 }

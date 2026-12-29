@@ -2,7 +2,23 @@
 
 [Screen gallery](mockups/index.html) · [Design tokens](design-tokens.json) · [Working CSS](mockups/styles.css) · [Component behaviour](04-ui-spec.md)
 
-## Direction
+## Live app
+
+The React app opens at `/` with an illustrated introduction and the choice to try a demo or register with email. **Sample planner** opens the interactive example on the same page. Choose a day and a task to compare the deadline with its source sentence. The preview runs locally with sample text and needs no mailbox. **Try demo** starts an isolated session when enabled. **Sign in** opens `/login`. A returning student with an active session goes straight to the dashboard or profile setup.
+
+The first visit uses light mode. On public pages, use the settings gear. In the workspace, select the avatar at the bottom of the sidebar to open **Student profile**, **Settings** or **Sign out**. The same menu is available in the collapsed sidebar and mobile drawer. Escape dismisses the profile menu.
+
+Open **Settings → Personalization** to choose Light, Dark or System. System follows the device’s appearance until you choose a manual mode. The browser remembers the preference on this device.
+
+The ADAP AI wordmark is text only. Use warm ivory in light mode and charcoal in dark mode, with clay accents for selections and keyboard focus. Text links such as **View all tasks** use near-black (`#141413`) in light mode and warm white (`#faf9f5`) in dark mode. Keep arrows and underlines as navigation cues. Source Serif 4 sets display headings and quotes. Inter sets controls and body copy. The fonts and [paper flight illustration](../../frontend/src/assets/paper-flight.webp) are served locally. Reduced motion removes the entrance animations.
+
+The [Claude website](https://claude.com/) informed the split introduction and the emphasis on type. The palette draws on [Anthropic’s public color guidance](https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md). ADAP AI uses its own artwork and open fonts.
+
+The dashboard calendar opens on the week of the next dated item, or this week if none remain. It uses up to 100 tasks in deadline order and shows a notice if more exist. Select a day to see its tasks in India time. Clear the date to return to the first five items. **Recent** shows the five newest tasks. **Source** loads the original excerpts on demand. The upcoming deadline skips past, inactive and flagged tasks. Open **View all tasks** to search the complete list and **Filters** to narrow it. The sidebar opens categories directly. Use **Search tasks** or **Ctrl+K** (**Cmd+K** on Mac) to search all saved tasks. Enter submits the query and Escape closes the dialog. On screens narrower than 1060 px the menu button opens the same navigation in a drawer.
+
+Use the [live theme](../../frontend/src/index.css), [landing page styles](../../frontend/src/features/landing/landing.css) and [workspace styles](../../frontend/src/components/workspace.css) for the current implementation. The sections below describe the original offline mockups.
+
+## Original mockup direction
 
 Lead with what the student needs to do, then show when and why. The deep indigo panel draws attention to one confirmed action. Keep the rest of the workspace light so dates, evidence and conflicting information are easy to compare. The line icons, folded-paper logo and notebook illustration are local SVG artwork. No remote assets or fonts are required.
 
@@ -15,7 +31,7 @@ The following ratios use sRGB relative luminance for the exact foreground and ba
 | Use | Foreground | Background | Contrast |
 |---|---|---|---:|
 | Body text on cards | `foreground` #1c2035 | `card` #ffffff | 16.06∶1 |
-| Secondary text on canvas | `muted-foreground` #555e76 | `background` #f6f7fa | 6.03∶1 |
+| Secondary text on canvas | `muted-foreground` #555e76 | `background` #f5f6fa | 5.99∶1 |
 | Primary action | `primary-foreground` #ffffff | `primary` #5143c6 | 7.08∶1 |
 | Primary hover | `primary-foreground` #ffffff | `primary-hover` #3e32a6 | 9.49∶1 |
 | Selected item | `accent-foreground` #3e32a6 | `accent` #eeecff | 8.17∶1 |
@@ -26,13 +42,27 @@ The following ratios use sRGB relative luminance for the exact foreground and ba
 | Destructive action | `destructive-foreground` #ffffff | `destructive` #aa2845 | 6.78∶1 |
 | Feature heading | `hero-foreground` #ffffff | `hero` #2b2860 | 13.33∶1 |
 | Feature metadata | `hero-muted` #dfddff | `hero` #2b2860 | 10.11∶1 |
-| Input edge on canvas | `input` #80889c | `background` #f6f7fa | 3.31∶1 |
+| Input edge on canvas | `input` #80889c | `background` #f5f6fa | 3.28∶1 |
 | Focus on white | `ring` #5445d3 | `card` #ffffff | 6.63∶1 |
 
 - Use `border` (#dfe3ed) for decorative dividers, `input` for essential field outlines, `muted` (#eff1f6) for quiet surfaces and `card` for content. All field labels use foreground ink.
 - In a light badge, pair the semantic ink with its own soft background. In a filled button, use the corresponding white foreground. Reserve danger for failures and destructive actions. A missing profile fact uses warning.
 - Show focus with a 3 px ring and a 3 px gap. Use white focus on indigo. For date cells, keep the selected border and add a dashed inner outline on focus. Calendar markers distinguish an opportunity, event and deadline with a diamond, circle and square.
-- The preview is light only. Recheck all pairs before introducing a dark theme. Passing colour pairs is one part of accessible interaction.
+- The static preview shows the light palette. The React app offers Light, Dark and System and remembers the choice in the browser.
+
+## Dark palette
+
+The canvas uses `#10121c` and cards use `#1a1d2b`. Light indigo marks actions and outlined controls use a brighter border than decorative dividers. The same icons and text identify statuses in both themes.
+
+| Use | Foreground | Background | Contrast |
+|---|---|---|---:|
+| Body text on cards | `foreground` #eff1fb | `card` #1a1d2b | 14.86∶1 |
+| Secondary text on canvas | `muted-foreground` #b2bbd1 | `background` #10121c | 9.71∶1 |
+| Primary action | `primary-foreground` #211b48 | `primary` #b9afff | 8.09∶1 |
+| Needs review | `warning` #ffd88e | `warning-soft` #433422 | 8.82∶1 |
+| Issue or failure | `danger` #ffabbc | `danger-soft` #462834 | 7.32∶1 |
+| Input edge on card | `input` #737d99 | `card` #1a1d2b | 4.08∶1 |
+| Focus on card | `ring` #b9afff | `card` #1a1d2b | 8.48∶1 |
 
 ## Type and language
 

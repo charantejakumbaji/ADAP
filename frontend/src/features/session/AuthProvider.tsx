@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
+import { useLocation } from "react-router-dom"
 import { api, ApiError, errorMessage, type Session } from "@/api/client"
 import { ErrorNotice, Loading } from "@/components/Status"
 
@@ -32,6 +33,7 @@ async function restoreSession() {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
   // undefined means still restoring the session. null means signed out.
   const [session, setSession] = useState<Session | null>()
   const [failure, setFailure] = useState("")
@@ -58,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null)
   }
 
-  async function authenticated<T>(action: (csrf: string) => Promise<T>) {
+  const authenticated = useCallback(async <T,>(action: (csrf: string) => Promise<T>) => {
     if (!session) throw new Error("Sign in first")
     try {
       return await action(session.csrf_token)
@@ -76,13 +78,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (unauthorized(error)) setSession(null)
       throw error
     }
-  }
+  }, [session])
 
   function setProfileComplete(complete: boolean) {
     setSession(current => current && { ...current, profile_complete: complete })
   }
 
-  if (session === undefined) {
+  // The public introduction and its sample walkthrough work even when the API is offline.
+  if (session === undefined && !(pathname === "/" && failure)) {
     return (
       <main className="mx-auto max-w-lg p-6">
         {failure ? (
@@ -93,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, signIn: setSession, signOut, authenticated, setProfileComplete }}>
+    <AuthContext.Provider value={{ session: session ?? null, signIn: setSession, signOut, authenticated, setProfileComplete }}>
       {children}
     </AuthContext.Provider>
   )

@@ -1,75 +1,70 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4/standard.css";
 
-/* Copied from docs/ui-ux/design-tokens.json so this package builds independently. */
 :root {
-  --background: #f6f7fa;
-  --foreground: #1c2035;
-  --card: #ffffff;
-  --muted: #eff1f6;
-  --muted-foreground: #555e76;
-  --border: #dfe3ed;
-  --input: #80889c;
-  --primary: #5143c6;
-  --primary-hover: #3e32a6;
-  --accent: #eeecff;
-  --secondary: #f3f4f9;
-  --success: #11654f;
-  --success-soft: #def6ec;
-  --warning: #854200;
-  --warning-soft: #fff0d5;
-  --destructive: #aa2845;
-  --danger-soft: #ffe7ee;
-  --info: #1d549a;
-  --info-soft: #e5f0ff;
-  --hero: #2b2860;
-  --hero-muted: #dfddff;
-  --ring: #5445d3;
-  --card-foreground: #1c2035;
-  --popover: #ffffff;
-  --popover-foreground: #1c2035;
-  --primary-foreground: #ffffff;
-  --secondary-foreground: #1c2035;
-  --accent-foreground: #3e32a6;
-  --destructive-foreground: #ffffff;
-  --danger: #aa2845;
-  --danger-foreground: #ffffff;
-  --success-foreground: #ffffff;
-  --warning-foreground: #ffffff;
-  --info-foreground: #ffffff;
-  --hero-foreground: #ffffff;
-  --hero-highlight: #ffdf94;
-  --hero-check: #8aeacb;
-  --accent-hover: #e2deff;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1c2035;
-  --sidebar-primary: #5143c6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeecff;
-  --sidebar-accent-foreground: #3e32a6;
-  --sidebar-border: #dfe3ed;
-  --sidebar-ring: #5445d3;
+  color-scheme: light dark;
+  --background: light-dark(#faf9f5, #262624);
+  --foreground: light-dark(#242320, #f1f0ea);
+  --link: light-dark(#141413, #faf9f5);
+  --card: light-dark(#fff, #30302e);
+  --muted: light-dark(#f0eee6, #393936);
+  --muted-foreground: light-dark(#5f5e57, #c1c0b8);
+  --border: light-dark(#dfded7, #50504b);
+  --input: light-dark(#8e8c84, #908f87);
+  --primary: light-dark(#191918, #f5f4ed);
+  --primary-hover: light-dark(#383835, #dfded7);
+  --primary-foreground: light-dark(#fff, #1f1e1c);
+  --secondary: light-dark(#f5f4ef, #353532);
+  --clay: #d97757;
+  --clay-ink: light-dark(#a13e20, #ffa585);
+  --accent: light-dark(#f4e5db, #54372b);
+  --accent-foreground: light-dark(#832e15, #ffbea4);
+  --accent-hover: light-dark(#f0dbce, #654231);
+  --display: "Source Serif 4 Variable", Georgia, serif;
+  --success: light-dark(#405632, #cadfaa);
+  --success-soft: light-dark(#e9eedf, #323e2e);
+  --warning: light-dark(#7d4816, #ffd39d);
+  --warning-soft: light-dark(#fcf0dc, #4b3927);
+  --destructive: light-dark(#9e2925, #ffafa8);
+  --danger-soft: light-dark(#fbe6df, #492e2c);
+  --info: light-dark(#2c516f, #b2d6f2);
+  --info-soft: light-dark(#e6eef2, #2d3e4a);
+  --ring: light-dark(#ad4528, #f59270);
+  --destructive-foreground: light-dark(#ffffff, #411722);
+  --success-foreground: light-dark(#ffffff, #123329);
+  --warning-foreground: light-dark(#ffffff, #392409);
+  --info-foreground: light-dark(#ffffff, #1a2d4d);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --danger: var(--destructive);
+  --danger-foreground: var(--destructive-foreground);
   --radius: 1rem;
 }
 
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+
 @theme inline {
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-weight-normal: 400;
-  --font-weight-medium: 550;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 540;
+  --font-weight-bold: 610;
   --leading-body: 1.5;
   --leading-heading: 1.22;
-  --tracking-heading: -0.025em;
+  --tracking-heading: -0.027em;
   --tracking-eyebrow: 0.105em;
   --spacing: 0.25rem;
-  --spacing-sidebar: 14rem;
   --radius-xs: 0.4375rem;
-  --radius-sm: 0.625rem;
-  --radius-md: 0.75rem;
+  --radius-sm: 0.6rem;
+  --radius-md: 0.78rem;
   --radius-lg: var(--radius);
   --radius-full: 9999px;
-  --shadow-card: 0 2px 4px #1c203505;
-  --shadow-dialog: 0 18px 54px #1c203529;
+  --shadow-card: 0 1px 2px #14141306;
+  --shadow-dialog: 0 18px 54px light-dark(#1c203529, #000000a0);
   --breakpoint-stack: 45rem;
   --breakpoint-desktop: 56.25rem;
   --text-eyebrow: .71875rem;
@@ -77,13 +72,13 @@
   --text-caption: .8125rem;
   --text-control: .875rem;
   --text-body: .9375rem;
-  --text-input: 1rem;
   --text-item: 1.0625rem;
   --text-section: 1.1875rem;
   --text-page: clamp(1.75rem, 3vw, 2.125rem);
   --text-cover: clamp(1.875rem, 4vw, 3rem);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-link: var(--link);
   --color-card: var(--card);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -101,8 +96,6 @@
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
-  --color-hero: var(--hero);
-  --color-hero-muted: var(--hero-muted);
   --color-ring: var(--ring);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -116,18 +109,7 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning-foreground: var(--warning-foreground);
   --color-info-foreground: var(--info-foreground);
-  --color-hero-foreground: var(--hero-foreground);
-  --color-hero-highlight: var(--hero-highlight);
-  --color-hero-check: var(--hero-check);
   --color-accent-hover: var(--accent-hover);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -137,7 +119,14 @@
 
   body {
     @apply bg-background font-sans text-body leading-body text-foreground;
+    letter-spacing: -.012em;
     overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  option {
+    color: var(--foreground);
+    background: var(--card);
   }
 
   h1, h2, h3 {
@@ -145,11 +134,13 @@
   }
 
   h1 {
-    @apply text-page;
+    font: 420 var(--text-page, 2.15rem)/1.15 var(--display);
+    letter-spacing: -.035em;
   }
 
   h2 {
     @apply text-section;
+    letter-spacing: -.025em;
   }
 
   button:not(:disabled) {
@@ -157,7 +148,7 @@
   }
 
   svg.lucide {
-    stroke-width: 1.8;
+    stroke-width: 1.65;
     flex-shrink: 0;
   }
 
@@ -166,7 +157,12 @@
     outline-offset: 3px;
   }
 
-  :where(a, button, input, textarea, [tabindex]) {
+  /* Route changes focus these headings for screen readers. Interactive controls keep their focus ring. */
+  :is(h1, h2, h3)[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]) {
     scroll-margin-block: 6rem;
   }
 
@@ -179,27 +175,27 @@
 }
 
 @layer components {
-  .side-link, .bottom-link {
-    @apply flex items-center font-medium text-muted-foreground hover:bg-background;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    font: 580 1.82rem/1 var(--display);
+    letter-spacing: -.055em;
+    white-space: nowrap;
   }
-
-  .side-link {
-    @apply min-h-11 gap-2.5 rounded-sm px-3 py-2.5 text-control;
-  }
-
-  .bottom-link {
-    @apply min-h-16 flex-1 flex-col justify-center gap-1 border-t-[3px] border-transparent text-badge;
-  }
-
-  .side-link[aria-current="page"], .bottom-link[aria-current="page"] {
-    @apply border-primary bg-sidebar-accent font-semibold text-sidebar-accent-foreground;
-  }
-
-  .side-link[aria-current="page"] {
-    @apply border-l-[3px] pl-[9px];
-  }
-
+  [data-slot="button"] { transition: background-color .16s, color .16s, box-shadow .16s, transform .16s }
+  [data-slot="button"]:active:not(:disabled) { transform: scale(.985) }
+  [data-slot="input"], select.border { transition: border-color .16s }
+  [data-slot="input"]:hover, select.border:hover { border-color: var(--foreground) }
   .workspace-layout {
-    @apply grid grid-cols-1 items-start gap-4 stack:grid-cols-[minmax(0,1.55fr)_minmax(268px,1fr)] xl:grid-cols-[minmax(0,1.8fr)_minmax(302px,1fr)] xl:gap-5.5;
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 45rem) {
+    .workspace-layout { grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr) }
+  }
+  .page-header {
+    @apply mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 stack:mb-7;
   }
 }

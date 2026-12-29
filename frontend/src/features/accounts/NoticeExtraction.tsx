@@ -49,14 +49,14 @@ export function NoticeExtraction({ id, subject, state, onResult, refresh }: Prop
         <>
           {tasks.map(task => (
             <div key={task.id}>
-              <Link className="font-semibold text-accent-foreground underline" to={`/tasks/${task.id}`}>
+              <Link className="font-semibold text-link underline underline-offset-4" to={`/tasks/${task.id}`}>
                 {task.title}
               </Link>
               {task.needs_review && <span> · Needs review</span>}
               {task.action && <p>{task.action}</p>}
             </div>
           ))}
-          {(pending > 0 || tasks.some(task => task.needs_review)) && <Link className="text-accent-foreground underline" to="/reviews">
+          {(pending > 0 || tasks.some(task => task.needs_review)) && <Link className="text-link underline underline-offset-4" to="/reviews">
             Open review queue
           </Link>}
           {rejected > 0 && <p>Dismissed suggestions ({rejected})</p>}

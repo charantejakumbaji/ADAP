@@ -45,12 +45,12 @@ function ImportedMessages({ account }: { account: ConnectedAccount }) {
   }, [account.id, account.status, account.last_synced_at, attempt, authenticated, expanded])
 
   return (
-    <details className="mt-4 border-t pt-4" onToggle={event => setExpanded(event.currentTarget.open)}>
-      <summary className="cursor-pointer text-control font-semibold text-accent-foreground">
+    <details className="mt-4 rounded-md border px-3" onToggle={event => setExpanded(event.currentTarget.open)}>
+      <summary className="cursor-pointer py-3 text-control font-semibold text-accent-foreground">
         View {account.is_demo ? "synthetic" : "imported"} emails ({account.message_count})
       </summary>
       {expanded && (
-        <div className="mt-3">
+        <div className="border-t pb-3 pt-1">
           {failure ? (
             <ErrorNotice message={failure} retry={() => { setFailure(""); setAttempt(value => value + 1) }} />
           ) : !messages ? (
@@ -64,7 +64,7 @@ function ImportedMessages({ account }: { account: ConnectedAccount }) {
               </p>}
               <ul className="divide-y">
                 {messages.map(message => (
-                  <li key={message.id} className="py-3">
+                  <li key={message.id} className="py-3.5">
                     {message.is_demo && <span className="text-badge font-semibold text-accent-foreground">Synthetic email</span>}
                     <h4 className="text-control font-semibold">{message.subject || "No subject"}</h4>
                     <p className="text-caption text-muted-foreground">{message.sender} · {dateInIndia(message.received_at)}</p>
@@ -85,7 +85,9 @@ function ImportedMessages({ account }: { account: ConnectedAccount }) {
                 ))}
               </ul>
               {account.message_count > messages.length && (
-                <p className="text-caption text-muted-foreground">Showing the latest {messages.length} imported emails.</p>
+                <p className="text-caption text-muted-foreground">
+                  Showing the latest {messages.length} imported {messages.length === 1 ? "email" : "emails"}.
+                </p>
               )}
             </>
           )}

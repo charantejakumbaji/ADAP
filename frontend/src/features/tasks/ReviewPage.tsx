@@ -21,7 +21,7 @@ function CurrentNotice({ task }: { task: DemoTask }) {
   return (
     <div className="min-w-0 space-y-2">
       <h3>Current task · Version {task.version}</h3>
-      <Link className="font-semibold text-accent-foreground underline" to={"/tasks/" + task.id + "?from=reviews"}>{task.title}</Link>
+      <Link className="font-semibold text-link underline underline-offset-4" to={"/tasks/" + task.id + "?from=reviews"}>{task.title}</Link>
       <p>{task.action ?? "Action unclear"} · {due ? "Due " + formatDate(due) : "Deadline unclear"}</p>
       {source && <SourceEvidence source={source} taskId={task.id} />}
     </div>
@@ -166,7 +166,7 @@ export function ReviewPage() {
     const title = proposal ? entry.source.subject : entry.title
     const inbox = data?.inboxes.find(box => box.id === entry.account_id)
     return (
-      <Card key={entry.id}>
+      <Card key={entry.id} className="review-item">
         <p className="text-caption font-semibold text-muted-foreground">{inbox?.email} · {source?.is_demo ? "Synthetic email" : "Gmail"}</p>
         <h3>
           <button className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-item text-accent-foreground"
@@ -188,10 +188,15 @@ export function ReviewPage() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1}>Review queue</h1>
-      <p className="mt-2 mb-5 text-muted-foreground">Check the source before changing a task. Unconfirmed suggestions leave saved values in place.</p>
+      <div className="page-header">
+        <div>
+          <h1 ref={heading} tabIndex={-1}>Review queue</h1>
+          <p className="mt-2 text-muted-foreground">Check the source before changing a task. Unconfirmed suggestions leave saved values in place.</p>
+        </div>
+        <Button asChild variant="outline"><Link to="/tasks">View all tasks</Link></Button>
+      </div>
       {result && <p role="status" className="mb-4 rounded-sm bg-success-soft p-3 text-success">
-        {result.message} {result.taskId && <Link className="font-semibold underline" to={"/tasks/" + result.taskId + "?from=reviews"}>View task</Link>}
+        {result.message} {result.taskId && <Link className="font-semibold text-link underline underline-offset-4" to={"/tasks/" + result.taskId + "?from=reviews"}>View task</Link>}
       </p>}
       {error ? <ErrorNotice message={error} retry={retry} />
         : !data ? <Loading label="Loading review queue…" />

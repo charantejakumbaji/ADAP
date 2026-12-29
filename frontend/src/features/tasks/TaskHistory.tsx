@@ -77,7 +77,7 @@ export function TaskHistory({ taskId, sources }: { taskId: string; sources: Sour
                     <Changes revision={item} />
                   </details>
                 ) : <Changes revision={item} />}
-                {item.source_id && <Link className="inline-flex min-h-11 items-center gap-2 text-control font-semibold text-accent-foreground hover:underline"
+                {item.source_id && <Link className="inline-flex min-h-11 items-center gap-2 text-control font-semibold text-link underline-offset-4 hover:underline"
                   to={{ search, hash: "#source-" + item.source_id }}>
                   <Mail size={16} aria-hidden /> View source for version {item.version}
                 </Link>}

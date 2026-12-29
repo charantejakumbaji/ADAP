@@ -51,6 +51,16 @@ function open(route: string, handler: (path: string, init: RequestInit) => Respo
 }
 
 describe("stored demo tasks", () => {
+  it("reveals the category filter when switching from search to a sidebar category", async () => {
+    const user = userEvent.setup()
+    const fetch = open("/tasks?q=award")
+    expect(await screen.findByLabelText("Search saved tasks")).toHaveValue("award")
+    await user.click(screen.getByRole("link", { name: "Exams" }))
+    expect(screen.getByRole("combobox", { name: "Category" })).toHaveValue("exam")
+    expect(screen.getByLabelText("Search saved tasks")).toHaveValue("")
+    expect(fetch.mock.calls.some(([url]) => url.endsWith("/tasks?category=exam"))).toBe(true)
+  })
+
   it("preserves search and filters when returning from a task", async () => {
     const user = userEvent.setup()
     const fetch = open("/tasks")
@@ -58,6 +68,7 @@ describe("stored demo tasks", () => {
     expect(screen.getByText("Needs review", { selector: "span" })).toBeVisible()
     fireEvent.change(screen.getByLabelText("Search saved tasks"), { target: { value: "scholarship" } })
     await user.click(screen.getByRole("button", { name: "Search" }))
+    await user.click(screen.getByRole("button", { name: "Filters" }))
     await user.selectOptions(screen.getByLabelText("Review"), "true")
     await user.click(await screen.findByRole("link", { name: task.title }))
     expect(await screen.findByText("Current task · Version 2")).toBeVisible()
@@ -155,7 +166,7 @@ describe("human review", () => {
     fireEvent.change(day, { target: { value: "2027-02-14" } })
     fireEvent.click(screen.getByText("Save decision"))
     expect(await screen.findByText("Decision saved.")).toBeVisible()
-    expect(await screen.findByText("Review 1")).toBeVisible()
+    expect(await screen.findByRole("link", { name: "Review, 1 pending" })).toBeVisible()
     const call = fetch.mock.calls.find(([url]) => url.endsWith("/resolve"))
     expect(call?.[1].method).toBe("POST")
     expect(JSON.parse(String(call?.[1].body))).toEqual({

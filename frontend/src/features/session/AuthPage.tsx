@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react"
 import { ArrowRight, ChevronRight, FlaskConical } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
-import { api, errorMessage, type AuthConfig, type Credentials } from "@/api/client"
+import { api, type Credentials } from "@/api/client"
 import { Brand } from "@/components/Brand"
 import { FormField } from "@/components/FormField"
 import { ErrorNotice } from "@/components/Status"
+import { SettingsButton } from "@/components/ThemeControl"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { useFormSubmit, type Validation } from "@/lib/useFormSubmit"
 import { useAuth } from "./AuthProvider"
+import { useSignInOptions } from "./useSignInOptions"
 
 function validateCredentials(form: FormData, register: boolean): Validation<Credentials> {
   const email = String(form.get("email")).trim()
@@ -25,43 +26,23 @@ function validateCredentials(form: FormData, register: boolean): Validation<Cred
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { signIn } = useAuth()
   const [params] = useSearchParams()
-  const [config, setConfig] = useState<AuthConfig>()
-  const [configError, setConfigError] = useState("")
-  const [demoError, setDemoError] = useState("")
-  const [demoPending, setDemoPending] = useState(false)
+  const { config, configError, loadOptions, tryDemo, demoError, demoPending } = useSignInOptions()
 
   const { form, onSubmit, errors, failure, submitting } = useFormSubmit(
     data => validateCredentials(data, register),
     async credentials => signIn(await api.signIn(register ? "register" : "login", credentials)),
   )
 
-  function loadOptions() {
-    setConfigError("")
-    api.config().then(setConfig).catch(error => setConfigError(errorMessage(error)))
-  }
-
-  useEffect(loadOptions, [])
-
-  async function tryDemo() {
-    setDemoError("")
-    setDemoPending(true)
-    try {
-      signIn(await api.demo())
-    } catch (error) {
-      setDemoError(errorMessage(error))
-      setDemoPending(false)
-    }
-  }
-
   const busy = submitting || demoPending
 
   return (
-    <>
-      <header className="flex min-h-15 items-center border-b bg-card px-4 stack:min-h-17 stack:px-[clamp(24px,3.5vw,56px)]">
+    <div className="auth-view">
+      <header className="site-nav">
         <Brand />
+        <SettingsButton />
       </header>
-      <main id="main" className="px-4 py-6 stack:py-11">
-        <Card className="mx-auto max-w-[460px] stack:p-8">
+      <main id="main" className="grid place-items-center px-4 py-7">
+        <Card className="mx-auto w-full max-w-[460px] stack:p-8">
           <h1>{register ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-3 text-muted-foreground">
             {register ? "Start with your student email. Gmail access is a separate step." : "Sign in to your student workspace."}
@@ -85,7 +66,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             </Button>
           </form>
 
-          <div className="mt-4 grid gap-3">
+          <div className="mt-5 grid gap-3 border-t pt-5">
             {configError ? <ErrorNotice message={configError} retry={loadOptions} /> : !config ? (
               <p role="status" className="text-control text-muted-foreground">Checking sign-in options…</p>
             ) : (
@@ -122,6 +103,6 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           </p>
         </Card>
       </main>
-    </>
+    </div>
   )
 }
