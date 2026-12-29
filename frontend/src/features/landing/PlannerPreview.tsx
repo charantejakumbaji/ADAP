@@ -29,7 +29,7 @@ export function PlannerPreview() {
   }
 
   return (
-    <section className="planner-frame" id="planner" aria-label="Interactive sample planner">
+    <section className="planner-frame" aria-label="Interactive sample planner">
       <div className="planner">
         <div className="preview-week">
           <div className="preview-head">

@@ -75,6 +75,8 @@ export function TasksPage() {
   const filtered = ["q", "account_id", "category", "progress", "needs_review", "offset"].some(name => params.has(name))
   const filterCount = filterKeys.filter(name => params.has(name)).length
   const [filtersOpen, setFiltersOpen] = useState(filterCount > 0)
+  const category = params.get("category")
+  useEffect(() => { if (category) setFiltersOpen(true) }, [category])
   return (
     <>
       <div className="page-header">
@@ -86,7 +88,7 @@ export function TasksPage() {
         </div>
         <Button asChild variant="outline"><Link to="/reviews">Open review queue</Link></Button>
       </div>
-      <Card className="glass mb-5">
+      <Card className="mb-5">
         <form role="search" className="task-search flex flex-wrap items-end gap-3" onSubmit={event => {
           event.preventDefault()
           change("q", String(new FormData(event.currentTarget).get("q")).trim())

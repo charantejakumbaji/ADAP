@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Inbox, Mail, UserRound } from "lucide-react"
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Inbox, Mail } from "lucide-react"
 import { Link } from "react-router-dom"
 import { api, type DemoTask } from "@/api/client"
 import { addDays, monday, TaskGlyph, WeekStrip } from "@/components/WeekStrip"
@@ -129,7 +129,7 @@ function FirstTask({ demo }: { demo: boolean }) {
         <li>Choose Sync now in Connected accounts</li>
         <li>{demo ? "Open a saved task to see its source" : "Select Extract task under an imported notice"}</li>
       </ol>
-      <Button asChild className="mt-6 rounded-full px-6">
+      <Button asChild className="mt-6 px-6">
         <Link to="/accounts">Open inboxes <ArrowRight size={16} aria-hidden /></Link>
       </Button>
     </Card>
@@ -150,13 +150,11 @@ export function Dashboard() {
 
   return (
     <>
-      <div className="page-header">
-        <div>
-          <h1>Dashboard</h1>
-          <p className="mt-2 flex items-center gap-2 text-control font-semibold">
+      <div className="page-header dashboard-heading">
+          <h1><img width={42} height={42} src="/adap.svg" alt="" />Dashboard</h1>
+          <p className="flex items-center gap-2 text-control text-muted-foreground">
             <CalendarDays size={17} aria-hidden />{date} · IST
           </p>
-        </div>
       </div>
       <div className="workspace-layout">
         {error ? <ErrorNotice message={error} retry={retry} /> : !data ? <Loading label="Loading saved tasks…" /> :
@@ -182,9 +180,6 @@ export function Dashboard() {
             </Button>
           </Card>
           <MailboxSummary />
-          <Link to="/profile/edit" className="flex min-h-14 items-center gap-3 rounded-lg px-4 text-control font-semibold hover:bg-accent">
-            <UserRound size={18} aria-hidden />Edit student profile<ArrowRight className="ml-auto" size={16} aria-hidden />
-          </Link>
         </div>
       </div>
     </>

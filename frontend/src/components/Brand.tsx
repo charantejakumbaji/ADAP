@@ -5,7 +5,7 @@ export function Brand() {
   return (
     <Link to="/" aria-label="ADAP AI home" className="brand">
       <img src="/adap.svg" width={40} height={40} alt="" />
-      ADAP <span>AI</span>
+      ADAP AI
     </Link>
   )
 }

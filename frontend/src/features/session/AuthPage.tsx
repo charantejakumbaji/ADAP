@@ -37,7 +37,6 @@ export function AuthPage({ register = false }: { register?: boolean }) {
 
   return (
     <div className="auth-view">
-      <div className="campus" aria-hidden="true" />
       <header className="site-nav">
         <Brand />
         <ThemeControl />

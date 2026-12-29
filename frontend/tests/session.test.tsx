@@ -34,7 +34,7 @@ describe("public home", () => {
       if (route === "/demo/sessions") return Response.json({ ...signedIn, mode: "demo", email: null })
     })
     const user = userEvent.setup()
-    expect(await screen.findByRole("heading", { name: "Your semester, in focus." })).toBeVisible()
+    expect(await screen.findByRole("heading", { name: "Your inbox, in order." })).toBeVisible()
     await user.click(screen.getByRole("button", { name: "Extract task" }))
     expect(screen.getByRole("heading", { name: "Submit database project" })).toBeVisible()
     await user.click(screen.getByRole("button", { name: "View source" }))

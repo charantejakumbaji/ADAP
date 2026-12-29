@@ -1,76 +1,68 @@
 @import "tailwindcss";
-@import "@fontsource-variable/plus-jakarta-sans";
-@import "@fontsource-variable/newsreader/standard.css";
-@import "@fontsource-variable/newsreader/standard-italic.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4/standard.css";
 
-/* Semantic colors follow the selected color scheme, including native controls. */
 :root {
   color-scheme: light dark;
-  --background: light-dark(#f7f8f3, #081923);
-  --foreground: light-dark(#102d32, #f2faf7);
-  --card: light-dark(#fffffc, #102731);
-  --muted: light-dark(#eff3ef, #1a3742);
-  --muted-foreground: light-dark(#425659, #bed0d5);
-  --border: light-dark(#d9e2dd, #34505b);
-  --input: light-dark(#74847e, #889fa8);
-  --primary: light-dark(#075c50, #92e7d1);
-  --primary-hover: light-dark(#04483d, #b7f3df);
-  --accent: light-dark(#def1e9, #1c443f);
-  --secondary: light-dark(#f2f6f2, #18343f);
-  --glass: light-dark(#fffffce8, #102731ed);
-  --glass-edge: light-dark(#b9cec9, #b2eaf537);
-  --highlight: light-dark(#fff, #ffffff08);
-  --elevation: light-dark(#14342d22, #010b134f);
-  --display: "Newsreader Variable", Georgia, serif;
-  --campus-art: url("./assets/campus-day.webp");
-  --success: light-dark(#11654f, #8ee7c8);
-  --success-soft: light-dark(#def6ec, #203d35);
-  --warning: light-dark(#854200, #ffd88e);
-  --warning-soft: light-dark(#fff0d5, #433422);
-  --destructive: light-dark(#aa2845, #ffabbc);
-  --danger-soft: light-dark(#ffe7ee, #462834);
-  --info: light-dark(#1d549a, #a9ccff);
-  --info-soft: light-dark(#e5f0ff, #222f4b);
-  --ring: light-dark(#066b61, #91f0df);
-  --primary-foreground: light-dark(#ffffff, #072e2c);
-  --accent-foreground: light-dark(#074c41, #b3fbe6);
+  --background: light-dark(#faf9f5, #262624);
+  --foreground: light-dark(#242320, #f1f0ea);
+  --card: light-dark(#fff, #30302e);
+  --muted: light-dark(#f0eee6, #393936);
+  --muted-foreground: light-dark(#5f5e57, #c1c0b8);
+  --border: light-dark(#dfded7, #50504b);
+  --input: light-dark(#8e8c84, #908f87);
+  --primary: light-dark(#191918, #f5f4ed);
+  --primary-hover: light-dark(#383835, #dfded7);
+  --primary-foreground: light-dark(#fff, #1f1e1c);
+  --secondary: light-dark(#f5f4ef, #353532);
+  --clay: #d97757;
+  --clay-ink: light-dark(#a13e20, #ffa585);
+  --accent: light-dark(#f4e5db, #54372b);
+  --accent-foreground: light-dark(#832e15, #ffbea4);
+  --accent-hover: light-dark(#f0dbce, #654231);
+  --display: "Source Serif 4 Variable", Georgia, serif;
+  --success: light-dark(#405632, #cadfaa);
+  --success-soft: light-dark(#e9eedf, #323e2e);
+  --warning: light-dark(#7d4816, #ffd39d);
+  --warning-soft: light-dark(#fcf0dc, #4b3927);
+  --destructive: light-dark(#9e2925, #ffafa8);
+  --danger-soft: light-dark(#fbe6df, #492e2c);
+  --info: light-dark(#2c516f, #b2d6f2);
+  --info-soft: light-dark(#e6eef2, #2d3e4a);
+  --ring: light-dark(#ad4528, #f59270);
   --destructive-foreground: light-dark(#ffffff, #411722);
   --success-foreground: light-dark(#ffffff, #123329);
   --warning-foreground: light-dark(#ffffff, #392409);
   --info-foreground: light-dark(#ffffff, #1a2d4d);
-  --accent-hover: light-dark(#cfe8de, #21594f);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
   --danger: var(--destructive);
   --danger-foreground: var(--destructive-foreground);
-  --radius: 1.2rem;
+  --radius: 1rem;
 }
 
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; --campus-art: url("./assets/campus-night.webp") }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --campus-art: url("./assets/campus-night.webp") }
-}
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-weight-normal: 400;
-  --font-weight-medium: 550;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 540;
+  --font-weight-bold: 610;
   --leading-body: 1.5;
   --leading-heading: 1.22;
   --tracking-heading: -0.027em;
   --tracking-eyebrow: 0.105em;
   --spacing: 0.25rem;
   --radius-xs: 0.4375rem;
-  --radius-sm: 0.8rem;
-  --radius-md: 1rem;
+  --radius-sm: 0.6rem;
+  --radius-md: 0.78rem;
   --radius-lg: var(--radius);
   --radius-full: 9999px;
-  --shadow-card: inset 0 1px var(--highlight), 0 12px 36px -12px var(--elevation);
+  --shadow-card: 0 1px 2px #14141306;
   --shadow-dialog: 0 18px 54px light-dark(#1c203529, #000000a0);
   --breakpoint-stack: 45rem;
   --breakpoint-desktop: 56.25rem;
@@ -125,6 +117,7 @@
 
   body {
     @apply bg-background font-sans text-body leading-body text-foreground;
+    letter-spacing: -.012em;
     overflow-wrap: anywhere;
     -webkit-font-smoothing: antialiased;
   }
@@ -139,11 +132,13 @@
   }
 
   h1 {
-    @apply text-page;
+    font: 420 var(--text-page, 2.15rem)/1.15 var(--display);
+    letter-spacing: -.035em;
   }
 
   h2 {
     @apply text-section;
+    letter-spacing: -.025em;
   }
 
   button:not(:disabled) {
@@ -151,7 +146,7 @@
   }
 
   svg.lucide {
-    stroke-width: 1.8;
+    stroke-width: 1.65;
     flex-shrink: 0;
   }
 
@@ -181,81 +176,38 @@
   .brand {
     display: inline-flex;
     align-items: center;
-    font-size: 1.35rem;
-    font-weight: 800;
-    letter-spacing: -.05em;
+    gap: .27em;
+    font: 580 1.82rem/1 var(--display);
+    letter-spacing: -.055em;
     white-space: nowrap;
   }
-
-  .brand img { width: 1.75em; margin-right: .4em }
-  .brand span { margin-left: .22em; color: var(--primary) }
-
+  .brand img { width: 1.19em; height: 1.19em }
   .theme-control {
     position: relative;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    border: 1px solid var(--glass-edge);
-    border-radius: 2rem;
-    background: var(--glass);
+    border-radius: .6rem;
   }
-
   .theme-control svg { position: absolute; pointer-events: none }
-  .theme-control svg:first-child { left: .75rem }
+  .theme-control svg:first-child { left: .78rem }
   .theme-control svg:last-child { right: .55rem }
   .theme-control.compact:focus-within { outline: 3px solid var(--ring); outline-offset: 2px }
-  .theme-control:hover { background: var(--accent) }
-
-  .glass {
-    background: var(--glass);
-    border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px var(--highlight), 0 14px 54px -18px var(--elevation);
-    backdrop-filter: blur(24px) saturate(135%);
-  }
-
-  [data-slot="card"]:not(.glass) {
-    background: linear-gradient(120deg, var(--highlight), transparent 44%), color-mix(in srgb, var(--card) 94%, transparent);
-  }
-
-  [data-slot="button"] {
-    transition: background-color .2s, color .2s, box-shadow .2s, transform .2s;
-  }
-
-  [data-slot="button"].bg-primary {
-    box-shadow: inset 0 1px 1px #ffffff52, 0 4px 14px -6px var(--elevation);
-  }
-
-  [data-slot="button"]:active:not(:disabled) { transform: scale(.98) }
-  [data-slot="input"], select.border { transition: border-color .2s }
-  [data-slot="input"]:hover, select.border:hover { border-color: var(--primary) }
-
-  .top-link, .bottom-link {
-    @apply flex min-w-0 items-center font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
-  }
-
-  .bottom-link {
-    @apply min-h-15 flex-1 flex-col justify-center gap-1 rounded-md text-[.7rem];
-  }
-
-  .top-link[aria-current="page"], .bottom-link[aria-current="page"] {
-    @apply bg-accent font-semibold text-accent-foreground;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent);
-  }
-
+  .theme-control:hover { background: var(--muted) }
+  [data-slot="button"] { transition: background-color .16s, color .16s, box-shadow .16s, transform .16s }
+  [data-slot="button"]:active:not(:disabled) { transform: scale(.985) }
+  [data-slot="input"], select.border { transition: border-color .16s }
+  [data-slot="input"]:hover, select.border:hover { border-color: var(--foreground) }
   .workspace-layout {
-    @apply grid grid-cols-1 items-start gap-4 stack:grid-cols-[minmax(0,1.55fr)_minmax(268px,1fr)] xl:grid-cols-[minmax(0,1.8fr)_minmax(302px,1fr)] xl:gap-5.5;
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
   }
-
+  @media (min-width: 45rem) {
+    .workspace-layout { grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr) }
+  }
   .page-header {
-    @apply mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 stack:mb-7;
+    @apply mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 stack:mb-7;
   }
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  :root { --glass: var(--card) }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glass: var(--card) }
-  .glass, [data-slot="card"] { background: var(--card); backdrop-filter: none }
 }
