@@ -6,7 +6,9 @@
 
 The React app opens at `/` with an illustrated introduction and the choice to try a demo or register with email. **Sample planner** opens the interactive example on the same page. Choose a day and a task to compare the deadline with its source sentence. The preview runs locally with sample text and needs no mailbox. **Try demo** starts an isolated session when enabled. **Sign in** opens `/login`. A returning student with an active session goes straight to the dashboard or profile setup.
 
-The first visit uses light mode. The theme selector saves Light, Dark or System on this device. Use warm ivory in light mode and charcoal in dark mode. Clay orange marks the ADAP identity, with darker or lighter variants for text and keyboard focus. Source Serif 4 sets display headings and quotes. Inter sets controls and body copy. The fonts and [paper flight illustration](../../frontend/src/assets/paper-flight.webp) are served locally. Reduced motion removes the entrance animations.
+The first visit uses light mode. The header’s sun and moon buttons switch directly between Light and Dark. Open **Settings → Personalization** from the gear on the public pages or the sidebar in the workspace to choose Light, Dark or System. System follows the device’s appearance until you choose a manual mode. The browser remembers the preference on this device.
+
+The ADAP AI wordmark is text only. Use warm ivory in light mode and charcoal in dark mode, with clay accents for selections and keyboard focus. Source Serif 4 sets display headings and quotes. Inter sets controls and body copy. The fonts and [paper flight illustration](../../frontend/src/assets/paper-flight.webp) are served locally. Reduced motion removes the entrance animations.
 
 The [Claude website](https://claude.com/) informed the split introduction and the emphasis on type. The palette draws on [Anthropic’s public color guidance](https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md). ADAP AI uses its own artwork and open fonts.
 

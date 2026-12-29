@@ -7,7 +7,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } fro
 import { api, errorMessage } from "@/api/client"
 import { Brand, DemoBanner } from "@/components/Brand"
 import { ErrorNotice } from "@/components/Status"
-import { ThemeControl } from "@/components/ThemeControl"
+import { SettingsButton, ThemeControl } from "@/components/ThemeControl"
 import { useAuth } from "@/features/session/AuthProvider"
 import "./workspace.css"
 
@@ -48,6 +48,7 @@ export function AppShell() {
   useEffect(() => {
     if (!session?.profile_complete) return
     function shortcut(event: KeyboardEvent) {
+      if (document.querySelector(".theme-settings[open]")) return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
         openSearch()
@@ -132,6 +133,7 @@ export function AppShell() {
           </>}
         </nav>
         <div className="rail-footer">
+          <SettingsButton sidebar />
           <NavLink className="rail-link" title="Student profile" to={profilePath} onClick={() => {
             if (mobile) drawer.current?.close()
           }}>
@@ -162,7 +164,7 @@ export function AppShell() {
             <Menu size={20} aria-hidden />
           </button>
           {demo ? <DemoBanner /> : <div className="mobile-brand"><Brand /></div>}
-          <ThemeControl compact />
+          <ThemeControl />
         </header>
         <main id="main" className="workspace-content">
           {failure && <div className="mb-4"><ErrorNotice message={failure} /></div>}

@@ -84,8 +84,6 @@ body:has(.workspace dialog[open]) { overflow: hidden }
 .workspace h1 { font: 420 clamp(2.25rem, 3.65vw, 3.12rem)/1.1 var(--display); letter-spacing: -.04em }
 .workspace .page-header p { line-height: 1.6; max-width: 65ch }
 .workspace-content > h1 { max-width: 31ch }
-.dashboard-heading h1 { display: flex; align-items: center; gap: .25em }
-.dashboard-heading img { width: .92em; height: .92em }
 .workspace [data-slot="card"] h2, .preview-head h3 { font-weight: 540 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes appear { from { transform: translateY(4px); opacity: .5 } }
@@ -210,5 +208,8 @@ body:has(.workspace dialog[open]) { overflow: hidden }
   .task-search label, .task-search button[type=reset] { grid-column: 1 / -1 }
   .task-search button { padding-inline: .4rem }
   .task-search button[type=reset] { background: transparent; color: var(--primary) }
+}
+@media (max-width: 22rem) {
+  .workspace-header .demo-label svg { display: none }
 }
 @media (max-height: 540px) { .rail-top { margin-bottom: .4rem } }

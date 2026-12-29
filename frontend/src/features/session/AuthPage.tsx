@@ -39,7 +39,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     <div className="auth-view">
       <header className="site-nav">
         <Brand />
-        <ThemeControl />
+        <ThemeControl withSettings />
       </header>
       <main id="main" className="grid place-items-center px-4 py-7">
         <Card className="mx-auto w-full max-w-[460px] stack:p-8">

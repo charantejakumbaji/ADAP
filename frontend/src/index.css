@@ -176,24 +176,10 @@
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: .27em;
     font: 580 1.82rem/1 var(--display);
     letter-spacing: -.055em;
     white-space: nowrap;
   }
-  .brand img { width: 1.19em; height: 1.19em }
-  .theme-control {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    border-radius: .6rem;
-  }
-  .theme-control svg { position: absolute; pointer-events: none }
-  .theme-control svg:first-child { left: .78rem }
-  .theme-control svg:last-child { right: .55rem }
-  .theme-control.compact:focus-within { outline: 3px solid var(--ring); outline-offset: 2px }
-  .theme-control:hover { background: var(--muted) }
   [data-slot="button"] { transition: background-color .16s, color .16s, box-shadow .16s, transform .16s }
   [data-slot="button"]:active:not(:disabled) { transform: scale(.985) }
   [data-slot="input"], select.border { transition: border-color .16s }

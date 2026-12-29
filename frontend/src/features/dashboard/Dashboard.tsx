@@ -150,11 +150,11 @@ export function Dashboard() {
 
   return (
     <>
-      <div className="page-header dashboard-heading">
-          <h1><img width={42} height={42} src="/adap.svg" alt="" />Dashboard</h1>
-          <p className="flex items-center gap-2 text-control text-muted-foreground">
-            <CalendarDays size={17} aria-hidden />{date} · IST
-          </p>
+      <div className="page-header">
+        <h1>Dashboard</h1>
+        <p className="flex items-center gap-2 text-control text-muted-foreground">
+          <CalendarDays size={17} aria-hidden />{date} · IST
+        </p>
       </div>
       <div className="workspace-layout">
         {error ? <ErrorNotice message={error} retry={retry} /> : !data ? <Loading label="Loading saved tasks…" /> :

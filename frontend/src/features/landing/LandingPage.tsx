@@ -46,7 +46,7 @@ function Header() {
         <a href="#faq">FAQ</a>
       </nav>
       <div className="nav-actions">
-        <ThemeControl compact />
+        <ThemeControl withSettings />
         <Link to="/login" className="sign-in">Sign in</Link>
         <Link to="/register" className="site-button primary-cta">Get started</Link>
         <button ref={trigger} id="menu-trigger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu}
